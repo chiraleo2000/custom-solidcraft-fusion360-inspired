@@ -1,0 +1,1376 @@
+{
+  "name": "bicycle",
+  "commands": [
+    {
+      "command": "component.create",
+      "params": {
+        "name": "BikeFrame",
+        "activate": true
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "3.6",
+        "height": "47.4342",
+        "base": [
+          78.0,
+          0.0,
+          29.0
+        ],
+        "axis": [
+          -0.316228,
+          0.0,
+          0.948683
+        ],
+        "operation": "new",
+        "name": "Cyl_SeatTube",
+        "body_name": "SeatTube"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "3.4",
+        "height": "59.0762",
+        "base": [
+          63.0,
+          0.0,
+          74.0
+        ],
+        "axis": [
+          0.99871,
+          0.0,
+          0.050782
+        ],
+        "operation": "new",
+        "name": "Cyl_TopTube",
+        "body_name": "TopTube"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "3.8",
+        "height": "59.3633",
+        "base": [
+          78.0,
+          0.0,
+          29.0
+        ],
+        "axis": [
+          0.842271,
+          0.0,
+          0.539054
+        ],
+        "operation": "new",
+        "name": "Cyl_DownTube",
+        "body_name": "DownTube"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "4.6",
+        "height": "17.088",
+        "base": [
+          128.0,
+          0.0,
+          61.0
+        ],
+        "axis": [
+          -0.351123,
+          0.0,
+          0.936329
+        ],
+        "operation": "new",
+        "name": "Cyl_HeadTube",
+        "body_name": "HeadTube"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "2.2",
+        "height": "43.1509",
+        "base": [
+          78.0,
+          3.5,
+          29.0
+        ],
+        "axis": [
+          -0.996503,
+          0.046349,
+          0.069523
+        ],
+        "operation": "new",
+        "name": "Cyl_ChainStayL",
+        "body_name": "ChainStayL"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "2.2",
+        "height": "43.1509",
+        "base": [
+          78.0,
+          -3.5,
+          29.0
+        ],
+        "axis": [
+          -0.996503,
+          -0.046349,
+          0.069523
+        ],
+        "operation": "new",
+        "name": "Cyl_ChainStayR",
+        "body_name": "ChainStayR"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "2.0",
+        "height": "50.5989",
+        "base": [
+          63.0,
+          2.0,
+          74.0
+        ],
+        "axis": [
+          -0.553372,
+          0.069171,
+          -0.830057
+        ],
+        "operation": "new",
+        "name": "Cyl_SeatStayL",
+        "body_name": "SeatStayL"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "2.0",
+        "height": "50.5989",
+        "base": [
+          63.0,
+          -2.0,
+          74.0
+        ],
+        "axis": [
+          -0.553372,
+          -0.069171,
+          -0.830057
+        ],
+        "operation": "new",
+        "name": "Cyl_SeatStayR",
+        "body_name": "SeatStayR"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "6.2",
+        "height": "10.0",
+        "base": [
+          78.0,
+          -5.0,
+          29.0
+        ],
+        "axis": "Y",
+        "operation": "new",
+        "name": "Cyl_BBShell",
+        "body_name": "BBShell"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "2.8",
+        "height": "12.6491",
+        "base": [
+          63.0,
+          0.0,
+          74.0
+        ],
+        "axis": [
+          -0.316228,
+          0.0,
+          0.948683
+        ],
+        "operation": "new",
+        "name": "Cyl_SeatPost",
+        "body_name": "SeatPost"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "21.0",
+        "width": "10.0",
+        "height": "3.5",
+        "corner": [
+          48.0,
+          -5.0,
+          86.0
+        ],
+        "operation": "new",
+        "name": "Box_Saddle",
+        "body_name": "Saddle"
+      }
+    },
+    {
+      "command": "component.activate",
+      "params": {
+        "component": "root"
+      }
+    },
+    {
+      "command": "component.create",
+      "params": {
+        "name": "FrontFork",
+        "activate": true
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "2.4",
+        "height": "32.218",
+        "base": [
+          128.0,
+          4.5,
+          61.0
+        ],
+        "axis": [
+          0.43454,
+          0.031039,
+          -0.900118
+        ],
+        "operation": "new",
+        "name": "Cyl_ForkBladeL",
+        "body_name": "ForkBladeL"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "2.4",
+        "height": "32.218",
+        "base": [
+          128.0,
+          -4.5,
+          61.0
+        ],
+        "axis": [
+          0.43454,
+          -0.031039,
+          -0.900118
+        ],
+        "operation": "new",
+        "name": "Cyl_ForkBladeR",
+        "body_name": "ForkBladeR"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "4.5",
+        "width": "11.5",
+        "height": "3.6",
+        "corner": [
+          125.75,
+          -5.75,
+          59.2
+        ],
+        "operation": "new",
+        "name": "Box_ForkCrown",
+        "body_name": "ForkCrown"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "3.0",
+        "height": "13.6015",
+        "base": [
+          122.0,
+          0.0,
+          77.0
+        ],
+        "axis": [
+          0.588172,
+          0.0,
+          0.808736
+        ],
+        "operation": "new",
+        "name": "Cyl_Stem",
+        "body_name": "Stem"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "2.6",
+        "height": "44.0",
+        "base": [
+          130.0,
+          -22.0,
+          88.0
+        ],
+        "axis": "Y",
+        "operation": "new",
+        "name": "Cyl_Handlebar",
+        "body_name": "Handlebar"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "3.8",
+        "height": "10.0",
+        "base": [
+          130.0,
+          13.0,
+          88.0
+        ],
+        "axis": "Y",
+        "operation": "new",
+        "name": "Cyl_GripL",
+        "body_name": "GripL"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "3.8",
+        "height": "10.0",
+        "base": [
+          130.0,
+          -23.0,
+          88.0
+        ],
+        "axis": "Y",
+        "operation": "new",
+        "name": "Cyl_GripR",
+        "body_name": "GripR"
+      }
+    },
+    {
+      "command": "component.activate",
+      "params": {
+        "component": "root"
+      }
+    },
+    {
+      "command": "component.create",
+      "params": {
+        "name": "FrontWheel",
+        "activate": true
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": {
+          "origin": [
+            142.0,
+            0.0,
+            32.0
+          ],
+          "x_dir": [
+            1,
+            0,
+            0
+          ],
+          "y_dir": [
+            0,
+            0,
+            1
+          ]
+        },
+        "name": "FW_Tire_sk"
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [
+          0,
+          0
+        ],
+        "radius": 32.0
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [
+          0,
+          0
+        ],
+        "radius": 28.0
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "sketch": "FW_Tire_sk",
+        "profiles": [
+          {
+            "point": [
+              30.0,
+              0
+            ]
+          }
+        ],
+        "distance": "4.8",
+        "direction": "symmetric",
+        "operation": "new",
+        "name": "Ext_FW_Tire",
+        "body_name": "FW_Tire"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": {
+          "origin": [
+            142.0,
+            0.0,
+            32.0
+          ],
+          "x_dir": [
+            1,
+            0,
+            0
+          ],
+          "y_dir": [
+            0,
+            0,
+            1
+          ]
+        },
+        "name": "FW_Rim_sk"
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [
+          0,
+          0
+        ],
+        "radius": 28.0
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [
+          0,
+          0
+        ],
+        "radius": 25.5
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "sketch": "FW_Rim_sk",
+        "profiles": [
+          {
+            "point": [
+              26.75,
+              0
+            ]
+          }
+        ],
+        "distance": "3.6",
+        "direction": "symmetric",
+        "operation": "new",
+        "name": "Ext_FW_Rim",
+        "body_name": "FW_Rim"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "5.2",
+        "height": "10.0",
+        "base": [
+          142.0,
+          -5.0,
+          32.0
+        ],
+        "axis": "Y",
+        "operation": "new",
+        "name": "Cyl_FW_Hub",
+        "body_name": "FW_Hub"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "0.9",
+        "height": "25.8",
+        "base": [
+          142.0,
+          0.0,
+          32.0
+        ],
+        "axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "operation": "new",
+        "name": "Cyl_FW_Spoke_1",
+        "body_name": "FW_Spoke_1"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "0.9",
+        "height": "25.8",
+        "base": [
+          142.0,
+          0.0,
+          32.0
+        ],
+        "axis": [
+          0.707107,
+          0.0,
+          0.707107
+        ],
+        "operation": "new",
+        "name": "Cyl_FW_Spoke_2",
+        "body_name": "FW_Spoke_2"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "0.9",
+        "height": "25.8",
+        "base": [
+          142.0,
+          0.0,
+          32.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "operation": "new",
+        "name": "Cyl_FW_Spoke_3",
+        "body_name": "FW_Spoke_3"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "0.9",
+        "height": "25.8",
+        "base": [
+          142.0,
+          0.0,
+          32.0
+        ],
+        "axis": [
+          -0.707107,
+          0.0,
+          0.707107
+        ],
+        "operation": "new",
+        "name": "Cyl_FW_Spoke_4",
+        "body_name": "FW_Spoke_4"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "0.9",
+        "height": "25.8",
+        "base": [
+          142.0,
+          0.0,
+          32.0
+        ],
+        "axis": [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        "operation": "new",
+        "name": "Cyl_FW_Spoke_5",
+        "body_name": "FW_Spoke_5"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "0.9",
+        "height": "25.8",
+        "base": [
+          142.0,
+          0.0,
+          32.0
+        ],
+        "axis": [
+          -0.707107,
+          0.0,
+          -0.707107
+        ],
+        "operation": "new",
+        "name": "Cyl_FW_Spoke_6",
+        "body_name": "FW_Spoke_6"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "0.9",
+        "height": "25.8",
+        "base": [
+          142.0,
+          0.0,
+          32.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "operation": "new",
+        "name": "Cyl_FW_Spoke_7",
+        "body_name": "FW_Spoke_7"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "0.9",
+        "height": "25.8",
+        "base": [
+          142.0,
+          0.0,
+          32.0
+        ],
+        "axis": [
+          0.707107,
+          0.0,
+          -0.707107
+        ],
+        "operation": "new",
+        "name": "Cyl_FW_Spoke_8",
+        "body_name": "FW_Spoke_8"
+      }
+    },
+    {
+      "command": "component.activate",
+      "params": {
+        "component": "root"
+      }
+    },
+    {
+      "command": "component.create",
+      "params": {
+        "name": "RearWheel",
+        "activate": true
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": {
+          "origin": [
+            35.0,
+            0.0,
+            32.0
+          ],
+          "x_dir": [
+            1,
+            0,
+            0
+          ],
+          "y_dir": [
+            0,
+            0,
+            1
+          ]
+        },
+        "name": "RW_Tire_sk"
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [
+          0,
+          0
+        ],
+        "radius": 32.0
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [
+          0,
+          0
+        ],
+        "radius": 28.0
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "sketch": "RW_Tire_sk",
+        "profiles": [
+          {
+            "point": [
+              30.0,
+              0
+            ]
+          }
+        ],
+        "distance": "4.8",
+        "direction": "symmetric",
+        "operation": "new",
+        "name": "Ext_RW_Tire",
+        "body_name": "RW_Tire"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": {
+          "origin": [
+            35.0,
+            0.0,
+            32.0
+          ],
+          "x_dir": [
+            1,
+            0,
+            0
+          ],
+          "y_dir": [
+            0,
+            0,
+            1
+          ]
+        },
+        "name": "RW_Rim_sk"
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [
+          0,
+          0
+        ],
+        "radius": 28.0
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [
+          0,
+          0
+        ],
+        "radius": 25.5
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "sketch": "RW_Rim_sk",
+        "profiles": [
+          {
+            "point": [
+              26.75,
+              0
+            ]
+          }
+        ],
+        "distance": "3.6",
+        "direction": "symmetric",
+        "operation": "new",
+        "name": "Ext_RW_Rim",
+        "body_name": "RW_Rim"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "5.2",
+        "height": "10.0",
+        "base": [
+          35.0,
+          -5.0,
+          32.0
+        ],
+        "axis": "Y",
+        "operation": "new",
+        "name": "Cyl_RW_Hub",
+        "body_name": "RW_Hub"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "0.9",
+        "height": "25.8",
+        "base": [
+          35.0,
+          0.0,
+          32.0
+        ],
+        "axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "operation": "new",
+        "name": "Cyl_RW_Spoke_1",
+        "body_name": "RW_Spoke_1"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "0.9",
+        "height": "25.8",
+        "base": [
+          35.0,
+          0.0,
+          32.0
+        ],
+        "axis": [
+          0.707107,
+          0.0,
+          0.707107
+        ],
+        "operation": "new",
+        "name": "Cyl_RW_Spoke_2",
+        "body_name": "RW_Spoke_2"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "0.9",
+        "height": "25.8",
+        "base": [
+          35.0,
+          0.0,
+          32.0
+        ],
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "operation": "new",
+        "name": "Cyl_RW_Spoke_3",
+        "body_name": "RW_Spoke_3"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "0.9",
+        "height": "25.8",
+        "base": [
+          35.0,
+          0.0,
+          32.0
+        ],
+        "axis": [
+          -0.707107,
+          0.0,
+          0.707107
+        ],
+        "operation": "new",
+        "name": "Cyl_RW_Spoke_4",
+        "body_name": "RW_Spoke_4"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "0.9",
+        "height": "25.8",
+        "base": [
+          35.0,
+          0.0,
+          32.0
+        ],
+        "axis": [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        "operation": "new",
+        "name": "Cyl_RW_Spoke_5",
+        "body_name": "RW_Spoke_5"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "0.9",
+        "height": "25.8",
+        "base": [
+          35.0,
+          0.0,
+          32.0
+        ],
+        "axis": [
+          -0.707107,
+          0.0,
+          -0.707107
+        ],
+        "operation": "new",
+        "name": "Cyl_RW_Spoke_6",
+        "body_name": "RW_Spoke_6"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "0.9",
+        "height": "25.8",
+        "base": [
+          35.0,
+          0.0,
+          32.0
+        ],
+        "axis": [
+          -0.0,
+          0.0,
+          -1.0
+        ],
+        "operation": "new",
+        "name": "Cyl_RW_Spoke_7",
+        "body_name": "RW_Spoke_7"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "0.9",
+        "height": "25.8",
+        "base": [
+          35.0,
+          0.0,
+          32.0
+        ],
+        "axis": [
+          0.707107,
+          0.0,
+          -0.707107
+        ],
+        "operation": "new",
+        "name": "Cyl_RW_Spoke_8",
+        "body_name": "RW_Spoke_8"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "12.0",
+        "height": "2.0",
+        "base": [
+          35.0,
+          -7.0,
+          32.0
+        ],
+        "axis": "Y",
+        "operation": "new",
+        "name": "Cyl_RearSprocket",
+        "body_name": "RearSprocket"
+      }
+    },
+    {
+      "command": "component.activate",
+      "params": {
+        "component": "root"
+      }
+    },
+    {
+      "command": "component.create",
+      "params": {
+        "name": "Crankset",
+        "activate": true
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "22.0",
+        "height": "2.2",
+        "base": [
+          78.0,
+          -7.2,
+          29.0
+        ],
+        "axis": "Y",
+        "operation": "new",
+        "name": "Cyl_Chainring",
+        "body_name": "Chainring"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "2.8",
+        "width": "2.2",
+        "height": "16.0",
+        "corner": [
+          76.6,
+          -9.2,
+          29.0
+        ],
+        "operation": "new",
+        "name": "Box_CrankArmR",
+        "body_name": "CrankArmR"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "8.0",
+        "width": "7.0",
+        "height": "2.2",
+        "corner": [
+          74.0,
+          -16.2,
+          43.5
+        ],
+        "operation": "new",
+        "name": "Box_PedalR",
+        "body_name": "PedalR"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "2.8",
+        "width": "2.2",
+        "height": "16.0",
+        "corner": [
+          76.6,
+          6.2,
+          13.0
+        ],
+        "operation": "new",
+        "name": "Box_CrankArmL",
+        "body_name": "CrankArmL"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "8.0",
+        "width": "7.0",
+        "height": "2.2",
+        "corner": [
+          74.0,
+          8.4,
+          12.3
+        ],
+        "operation": "new",
+        "name": "Box_PedalL",
+        "body_name": "PedalL"
+      }
+    },
+    {
+      "command": "component.activate",
+      "params": {
+        "component": "root"
+      }
+    },
+    {
+      "command": "occurrence.ground",
+      "params": {
+        "occurrence": "BikeFrame:1",
+        "grounded": true
+      }
+    },
+    {
+      "command": "joint.as_built",
+      "params": {
+        "type": "revolute",
+        "a": "BikeFrame",
+        "b": "FrontFork",
+        "at": {
+          "occurrence": "BikeFrame",
+          "point": [
+            128.0,
+            0.0,
+            61.0
+          ],
+          "z": [
+            -0.351123,
+            0.0,
+            0.936329
+          ]
+        },
+        "name": "J_Steer"
+      }
+    },
+    {
+      "command": "joint.limits",
+      "params": {
+        "joint": "J_Steer",
+        "min": -40.0,
+        "max": 40.0
+      }
+    },
+    {
+      "command": "joint.as_built",
+      "params": {
+        "type": "revolute",
+        "a": "FrontFork",
+        "b": "FrontWheel",
+        "at": {
+          "occurrence": "FrontFork",
+          "point": [
+            142.0,
+            0.0,
+            32.0
+          ],
+          "z": [
+            0,
+            1,
+            0
+          ]
+        },
+        "name": "J_FrontWheel"
+      }
+    },
+    {
+      "command": "joint.as_built",
+      "params": {
+        "type": "revolute",
+        "a": "BikeFrame",
+        "b": "RearWheel",
+        "at": {
+          "occurrence": "BikeFrame",
+          "point": [
+            35.0,
+            0.0,
+            32.0
+          ],
+          "z": [
+            0,
+            1,
+            0
+          ]
+        },
+        "name": "J_RearWheel"
+      }
+    },
+    {
+      "command": "joint.as_built",
+      "params": {
+        "type": "revolute",
+        "a": "BikeFrame",
+        "b": "Crankset",
+        "at": {
+          "occurrence": "BikeFrame",
+          "point": [
+            78.0,
+            0.0,
+            29.0
+          ],
+          "z": [
+            0,
+            1,
+            0
+          ]
+        },
+        "name": "J_Crank"
+      }
+    },
+    {
+      "command": "joint.motion_link",
+      "params": {
+        "a": "J_Crank",
+        "b": "J_RearWheel",
+        "ratio": 2.5
+      }
+    },
+    {
+      "command": "joint.motion_link",
+      "params": {
+        "a": "J_Crank",
+        "b": "J_FrontWheel",
+        "ratio": 2.5
+      }
+    },
+    {
+      "command": "motion.study",
+      "params": {
+        "name": "Bike_Ride_And_Steer",
+        "steps": 36,
+        "keys": [
+          {
+            "joint": "J_Crank",
+            "points": [
+              [
+                0,
+                "0 deg"
+              ],
+              [
+                36,
+                "360 deg"
+              ]
+            ]
+          },
+          {
+            "joint": "J_Steer",
+            "points": [
+              [
+                0,
+                "0 deg"
+              ],
+              [
+                12,
+                "25 deg"
+              ],
+              [
+                24,
+                "-25 deg"
+              ],
+              [
+                36,
+                "0 deg"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "SeatTube",
+          "TopTube",
+          "DownTube",
+          "HeadTube",
+          "ChainStayL",
+          "ChainStayR",
+          "SeatStayL",
+          "SeatStayR",
+          "BBShell",
+          "ForkBladeL",
+          "ForkBladeR",
+          "ForkCrown"
+        ],
+        "color": "#2e8b57",
+        "metalness": 0.55,
+        "roughness": 0.3
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "SeatPost",
+          "Stem",
+          "Handlebar",
+          "FW_Rim",
+          "RW_Rim",
+          "FW_Hub",
+          "FW_Spoke_1",
+          "FW_Spoke_2",
+          "FW_Spoke_3",
+          "FW_Spoke_4",
+          "FW_Spoke_5",
+          "FW_Spoke_6",
+          "FW_Spoke_7",
+          "FW_Spoke_8",
+          "RW_Hub",
+          "RW_Spoke_1",
+          "RW_Spoke_2",
+          "RW_Spoke_3",
+          "RW_Spoke_4",
+          "RW_Spoke_5",
+          "RW_Spoke_6",
+          "RW_Spoke_7",
+          "RW_Spoke_8"
+        ],
+        "color": "#cfd6de",
+        "metalness": 0.85,
+        "roughness": 0.25
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "FW_Tire",
+          "RW_Tire",
+          "Saddle",
+          "GripL",
+          "GripR",
+          "PedalL",
+          "PedalR"
+        ],
+        "color": "#23272e",
+        "metalness": 0.1,
+        "roughness": 0.8
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Chainring",
+          "RearSprocket"
+        ],
+        "color": "#d8a648",
+        "metalness": 0.8,
+        "roughness": 0.3
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "CrankArmL",
+          "CrankArmR"
+        ],
+        "color": "#7d8896",
+        "metalness": 0.75,
+        "roughness": 0.35
+      }
+    }
+  ]
+}

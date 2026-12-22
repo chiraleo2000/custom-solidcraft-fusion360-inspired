@@ -1,0 +1,828 @@
+{
+  "name": "air_duct_fan",
+  "commands": [
+    {
+      "command": "component.create",
+      "params": {
+        "name": "DuctShroud",
+        "activate": true
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "120",
+        "width": "120",
+        "height": "38",
+        "corner": [
+          -60,
+          -60,
+          0
+        ],
+        "operation": "new",
+        "name": "ShroudBlock",
+        "body_name": "ShroudBody"
+      }
+    },
+    {
+      "command": "solid.fillet",
+      "params": {
+        "body": "ShroudBody",
+        "edges": [
+          [
+            -60,
+            -60,
+            19
+          ],
+          [
+            60,
+            -60,
+            19
+          ],
+          [
+            60,
+            60,
+            19
+          ],
+          [
+            -60,
+            60,
+            19
+          ]
+        ],
+        "radius": "10",
+        "name": "ShroudCorners"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "XY",
+        "offset": "38",
+        "name": "Bore_sk"
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [
+          0,
+          0
+        ],
+        "diameter": 108
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "sketch": "Bore_sk",
+        "distance": "40",
+        "direction": "negative",
+        "operation": "cut",
+        "targets": [
+          "ShroudBody"
+        ],
+        "name": "MainBoreCut"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": "XY",
+        "offset": "38",
+        "name": "MountHoles_sk"
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [
+          -50,
+          -50
+        ],
+        "diameter": 5.5
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [
+          50,
+          -50
+        ],
+        "diameter": 5.5
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [
+          50,
+          50
+        ],
+        "diameter": 5.5
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [
+          -50,
+          50
+        ],
+        "diameter": 5.5
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "sketch": "MountHoles_sk",
+        "profiles": "all",
+        "distance": "40",
+        "direction": "negative",
+        "operation": "cut",
+        "targets": [
+          "ShroudBody"
+        ],
+        "name": "MountHolesCut"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "30",
+        "height": "4",
+        "base": [
+          0,
+          0,
+          2
+        ],
+        "axis": "Z",
+        "operation": "new",
+        "name": "StatorHubCyl",
+        "body_name": "StatorHub"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "110",
+        "width": "4.5",
+        "height": "4",
+        "corner": [
+          -55,
+          -2.25,
+          2
+        ],
+        "operation": "new",
+        "name": "StatorArmX",
+        "body_name": "StatorArmX"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "4.5",
+        "width": "110",
+        "height": "4",
+        "corner": [
+          -2.25,
+          -55,
+          2
+        ],
+        "operation": "new",
+        "name": "StatorArmY",
+        "body_name": "StatorArmY"
+      }
+    },
+    {
+      "command": "component.activate",
+      "params": {
+        "component": "root"
+      }
+    },
+    {
+      "command": "component.create",
+      "params": {
+        "name": "FanRotor",
+        "activate": true
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "34",
+        "height": "21",
+        "base": [
+          0,
+          0,
+          9
+        ],
+        "axis": "Z",
+        "operation": "new",
+        "name": "RotorHubCyl",
+        "body_name": "RotorHub"
+      }
+    },
+    {
+      "command": "solid.sphere",
+      "params": {
+        "radius": "17",
+        "center": [
+          0,
+          0,
+          29
+        ],
+        "operation": "new",
+        "name": "NoseCone",
+        "body_name": "RotorNose"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "16",
+        "width": "3.0",
+        "height": "2.2",
+        "corner": [
+          0,
+          -1.5,
+          44.2
+        ],
+        "operation": "new",
+        "name": "HubStripe",
+        "body_name": "HubStripe"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": {
+          "origin": [
+            0,
+            0,
+            20
+          ],
+          "x_dir": [
+            1.0,
+            0.0,
+            0
+          ],
+          "y_dir": [
+            -0.0,
+            0.848048,
+            0.529919
+          ]
+        },
+        "name": "Blade_1_sk"
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            14.0,
+            -5.5
+          ],
+          [
+            50.5,
+            -10.5
+          ],
+          [
+            50.5,
+            10.5
+          ],
+          [
+            14.0,
+            5.5
+          ]
+        ],
+        "closed": true,
+        "infer": false
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "sketch": "Blade_1_sk",
+        "distance": "2.2",
+        "direction": "symmetric",
+        "operation": "new",
+        "name": "Ext_Blade_1",
+        "body_name": "Blade_1"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": {
+          "origin": [
+            0,
+            0,
+            20
+          ],
+          "x_dir": [
+            0.62349,
+            0.781831,
+            0
+          ],
+          "y_dir": [
+            -0.663031,
+            0.528749,
+            0.529919
+          ]
+        },
+        "name": "Blade_2_sk"
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            14.0,
+            -5.5
+          ],
+          [
+            50.5,
+            -10.5
+          ],
+          [
+            50.5,
+            10.5
+          ],
+          [
+            14.0,
+            5.5
+          ]
+        ],
+        "closed": true,
+        "infer": false
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "sketch": "Blade_2_sk",
+        "distance": "2.2",
+        "direction": "symmetric",
+        "operation": "new",
+        "name": "Ext_Blade_2",
+        "body_name": "Blade_2"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": {
+          "origin": [
+            0,
+            0,
+            20
+          ],
+          "x_dir": [
+            -0.222521,
+            0.974928,
+            0
+          ],
+          "y_dir": [
+            -0.826786,
+            -0.188708,
+            0.529919
+          ]
+        },
+        "name": "Blade_3_sk"
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            14.0,
+            -5.5
+          ],
+          [
+            50.5,
+            -10.5
+          ],
+          [
+            50.5,
+            10.5
+          ],
+          [
+            14.0,
+            5.5
+          ]
+        ],
+        "closed": true,
+        "infer": false
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "sketch": "Blade_3_sk",
+        "distance": "2.2",
+        "direction": "symmetric",
+        "operation": "new",
+        "name": "Ext_Blade_3",
+        "body_name": "Blade_3"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": {
+          "origin": [
+            0,
+            0,
+            20
+          ],
+          "x_dir": [
+            -0.900969,
+            0.433884,
+            0
+          ],
+          "y_dir": [
+            -0.367954,
+            -0.764065,
+            0.529919
+          ]
+        },
+        "name": "Blade_4_sk"
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            14.0,
+            -5.5
+          ],
+          [
+            50.5,
+            -10.5
+          ],
+          [
+            50.5,
+            10.5
+          ],
+          [
+            14.0,
+            5.5
+          ]
+        ],
+        "closed": true,
+        "infer": false
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "sketch": "Blade_4_sk",
+        "distance": "2.2",
+        "direction": "symmetric",
+        "operation": "new",
+        "name": "Ext_Blade_4",
+        "body_name": "Blade_4"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": {
+          "origin": [
+            0,
+            0,
+            20
+          ],
+          "x_dir": [
+            -0.900969,
+            -0.433884,
+            0
+          ],
+          "y_dir": [
+            0.367954,
+            -0.764065,
+            0.529919
+          ]
+        },
+        "name": "Blade_5_sk"
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            14.0,
+            -5.5
+          ],
+          [
+            50.5,
+            -10.5
+          ],
+          [
+            50.5,
+            10.5
+          ],
+          [
+            14.0,
+            5.5
+          ]
+        ],
+        "closed": true,
+        "infer": false
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "sketch": "Blade_5_sk",
+        "distance": "2.2",
+        "direction": "symmetric",
+        "operation": "new",
+        "name": "Ext_Blade_5",
+        "body_name": "Blade_5"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": {
+          "origin": [
+            0,
+            0,
+            20
+          ],
+          "x_dir": [
+            -0.222521,
+            -0.974928,
+            0
+          ],
+          "y_dir": [
+            0.826786,
+            -0.188708,
+            0.529919
+          ]
+        },
+        "name": "Blade_6_sk"
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            14.0,
+            -5.5
+          ],
+          [
+            50.5,
+            -10.5
+          ],
+          [
+            50.5,
+            10.5
+          ],
+          [
+            14.0,
+            5.5
+          ]
+        ],
+        "closed": true,
+        "infer": false
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "sketch": "Blade_6_sk",
+        "distance": "2.2",
+        "direction": "symmetric",
+        "operation": "new",
+        "name": "Ext_Blade_6",
+        "body_name": "Blade_6"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": {
+          "origin": [
+            0,
+            0,
+            20
+          ],
+          "x_dir": [
+            0.62349,
+            -0.781831,
+            0
+          ],
+          "y_dir": [
+            0.663031,
+            0.528749,
+            0.529919
+          ]
+        },
+        "name": "Blade_7_sk"
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            14.0,
+            -5.5
+          ],
+          [
+            50.5,
+            -10.5
+          ],
+          [
+            50.5,
+            10.5
+          ],
+          [
+            14.0,
+            5.5
+          ]
+        ],
+        "closed": true,
+        "infer": false
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "sketch": "Blade_7_sk",
+        "distance": "2.2",
+        "direction": "symmetric",
+        "operation": "new",
+        "name": "Ext_Blade_7",
+        "body_name": "Blade_7"
+      }
+    },
+    {
+      "command": "component.activate",
+      "params": {
+        "component": "root"
+      }
+    },
+    {
+      "command": "occurrence.ground",
+      "params": {
+        "occurrence": "DuctShroud:1",
+        "grounded": true
+      }
+    },
+    {
+      "command": "joint.as_built",
+      "params": {
+        "type": "revolute",
+        "a": "DuctShroud",
+        "b": "FanRotor",
+        "at": {
+          "occurrence": "DuctShroud",
+          "point": [
+            0,
+            0,
+            20
+          ],
+          "z": [
+            0,
+            0,
+            1
+          ]
+        },
+        "name": "J_FanSpin"
+      }
+    },
+    {
+      "command": "motion.study",
+      "params": {
+        "name": "Fan_Spin",
+        "steps": 36,
+        "keys": [
+          {
+            "joint": "J_FanSpin",
+            "points": [
+              [
+                0,
+                "0 deg"
+              ],
+              [
+                36,
+                "360 deg"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "ShroudBody"
+        ],
+        "color": "#3b4450",
+        "metalness": 0.25,
+        "roughness": 0.55
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "StatorHub",
+          "StatorArmX",
+          "StatorArmY"
+        ],
+        "color": "#9aa6b2",
+        "metalness": 0.7,
+        "roughness": 0.35
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Blade_1",
+          "Blade_2",
+          "Blade_3",
+          "Blade_4",
+          "Blade_5",
+          "Blade_6",
+          "Blade_7"
+        ],
+        "color": "#29a3b8",
+        "metalness": 0.3,
+        "roughness": 0.35
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "RotorHub",
+          "RotorNose"
+        ],
+        "color": "#dde6ef",
+        "metalness": 0.35,
+        "roughness": 0.3
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "HubStripe"
+        ],
+        "color": "#e04f4f",
+        "metalness": 0.1,
+        "roughness": 0.45
+      }
+    }
+  ]
+}

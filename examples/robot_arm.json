@@ -1,0 +1,508 @@
+{
+  "name": "robot_arm",
+  "commands": [
+    {
+      "command": "component.create",
+      "params": {
+        "name": "RobotBase",
+        "activate": true
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "76.0",
+        "height": "14.0",
+        "base": [
+          0,
+          0,
+          0
+        ],
+        "axis": "Z",
+        "operation": "new",
+        "name": "Cyl_BasePedestal",
+        "body_name": "BasePedestal"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "7.0",
+        "height": "3.0",
+        "base": [
+          21.2132,
+          21.2132,
+          14.0
+        ],
+        "axis": "Z",
+        "operation": "new",
+        "name": "Cyl_BaseBolt_1",
+        "body_name": "BaseBolt_1"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "7.0",
+        "height": "3.0",
+        "base": [
+          -21.2132,
+          21.2132,
+          14.0
+        ],
+        "axis": "Z",
+        "operation": "new",
+        "name": "Cyl_BaseBolt_2",
+        "body_name": "BaseBolt_2"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "7.0",
+        "height": "3.0",
+        "base": [
+          -21.2132,
+          -21.2132,
+          14.0
+        ],
+        "axis": "Z",
+        "operation": "new",
+        "name": "Cyl_BaseBolt_3",
+        "body_name": "BaseBolt_3"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "7.0",
+        "height": "3.0",
+        "base": [
+          21.2132,
+          -21.2132,
+          14.0
+        ],
+        "axis": "Z",
+        "operation": "new",
+        "name": "Cyl_BaseBolt_4",
+        "body_name": "BaseBolt_4"
+      }
+    },
+    {
+      "command": "component.activate",
+      "params": {
+        "component": "root"
+      }
+    },
+    {
+      "command": "component.create",
+      "params": {
+        "name": "Turret",
+        "activate": true
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "54.0",
+        "height": "24.0",
+        "base": [
+          0,
+          0,
+          14.0
+        ],
+        "axis": "Z",
+        "operation": "new",
+        "name": "Cyl_TurretBody",
+        "body_name": "TurretBody"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "22.0",
+        "width": "6.0",
+        "height": "22.0",
+        "corner": [
+          -11.0,
+          11.0,
+          36.0
+        ],
+        "operation": "new",
+        "name": "Box_ClevisL",
+        "body_name": "ClevisL"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "22.0",
+        "width": "6.0",
+        "height": "22.0",
+        "corner": [
+          -11.0,
+          -17.0,
+          36.0
+        ],
+        "operation": "new",
+        "name": "Box_ClevisR",
+        "body_name": "ClevisR"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "12.0",
+        "height": "36.0",
+        "base": [
+          0,
+          -18.0,
+          48.0
+        ],
+        "axis": "Y",
+        "operation": "new",
+        "name": "Cyl_ShoulderPin",
+        "body_name": "ShoulderPin"
+      }
+    },
+    {
+      "command": "component.activate",
+      "params": {
+        "component": "root"
+      }
+    },
+    {
+      "command": "component.create",
+      "params": {
+        "name": "UpperArm",
+        "activate": true
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "18.0",
+        "width": "16.0",
+        "height": "86.0",
+        "corner": [
+          -9.0,
+          -8.0,
+          47.0
+        ],
+        "operation": "new",
+        "name": "Box_UpperLink",
+        "body_name": "UpperLink"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "12.0",
+        "height": "26.0",
+        "base": [
+          0,
+          -13.0,
+          133.0
+        ],
+        "axis": "Y",
+        "operation": "new",
+        "name": "Cyl_ElbowPin",
+        "body_name": "ElbowPin"
+      }
+    },
+    {
+      "command": "component.activate",
+      "params": {
+        "component": "root"
+      }
+    },
+    {
+      "command": "component.create",
+      "params": {
+        "name": "Forearm",
+        "activate": true
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "70.0",
+        "width": "14.0",
+        "height": "14.0",
+        "corner": [
+          0.0,
+          -7.0,
+          126.0
+        ],
+        "operation": "new",
+        "name": "Box_ForearmLink",
+        "body_name": "ForearmLink"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "20.0",
+        "height": "8.0",
+        "base": [
+          70.0,
+          0.0,
+          133.0
+        ],
+        "axis": "X",
+        "operation": "new",
+        "name": "Cyl_WristFlange",
+        "body_name": "WristFlange"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "6.0",
+        "width": "26.0",
+        "height": "10.0",
+        "corner": [
+          78.0,
+          -13.0,
+          128.0
+        ],
+        "operation": "new",
+        "name": "Box_GripperBase",
+        "body_name": "GripperBase"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "16.0",
+        "width": "4.0",
+        "height": "6.0",
+        "corner": [
+          84.0,
+          8.0,
+          130.0
+        ],
+        "operation": "new",
+        "name": "Box_FingerL",
+        "body_name": "FingerL"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "16.0",
+        "width": "4.0",
+        "height": "6.0",
+        "corner": [
+          84.0,
+          -12.0,
+          130.0
+        ],
+        "operation": "new",
+        "name": "Box_FingerR",
+        "body_name": "FingerR"
+      }
+    },
+    {
+      "command": "component.activate",
+      "params": {
+        "component": "root"
+      }
+    },
+    {
+      "command": "occurrence.ground",
+      "params": {
+        "occurrence": "RobotBase:1",
+        "grounded": true
+      }
+    },
+    {
+      "command": "joint.as_built",
+      "params": {
+        "type": "revolute",
+        "a": "RobotBase",
+        "b": "Turret",
+        "at": {
+          "occurrence": "RobotBase",
+          "point": [
+            0,
+            0,
+            14.0
+          ],
+          "z": [
+            0,
+            0,
+            1
+          ]
+        },
+        "name": "J_BaseYaw"
+      }
+    },
+    {
+      "command": "joint.as_built",
+      "params": {
+        "type": "revolute",
+        "a": "Turret",
+        "b": "UpperArm",
+        "at": {
+          "occurrence": "Turret",
+          "point": [
+            0,
+            0,
+            48.0
+          ],
+          "z": [
+            0,
+            1,
+            0
+          ]
+        },
+        "name": "J_Shoulder"
+      }
+    },
+    {
+      "command": "joint.limits",
+      "params": {
+        "joint": "J_Shoulder",
+        "min": -70.0,
+        "max": 70.0
+      }
+    },
+    {
+      "command": "joint.as_built",
+      "params": {
+        "type": "revolute",
+        "a": "UpperArm",
+        "b": "Forearm",
+        "at": {
+          "occurrence": "UpperArm",
+          "point": [
+            0,
+            0,
+            133.0
+          ],
+          "z": [
+            0,
+            1,
+            0
+          ]
+        },
+        "name": "J_Elbow"
+      }
+    },
+    {
+      "command": "joint.limits",
+      "params": {
+        "joint": "J_Elbow",
+        "min": -90.0,
+        "max": 90.0
+      }
+    },
+    {
+      "command": "motion.study",
+      "params": {
+        "name": "Robot_Pick_And_Place",
+        "steps": 36,
+        "keys": [
+          {
+            "joint": "J_BaseYaw",
+            "points": [
+              [
+                0,
+                "-35 deg"
+              ],
+              [
+                18,
+                "35 deg"
+              ],
+              [
+                36,
+                "-35 deg"
+              ]
+            ]
+          },
+          {
+            "joint": "J_Shoulder",
+            "points": [
+              [
+                0,
+                "0 deg"
+              ],
+              [
+                18,
+                "30 deg"
+              ],
+              [
+                36,
+                "0 deg"
+              ]
+            ]
+          },
+          {
+            "joint": "J_Elbow",
+            "points": [
+              [
+                0,
+                "0 deg"
+              ],
+              [
+                18,
+                "-35 deg"
+              ],
+              [
+                36,
+                "0 deg"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "BasePedestal",
+          "TurretBody",
+          "ClevisL",
+          "ClevisR",
+          "ForearmLink"
+        ],
+        "color": "#3c434d",
+        "metalness": 0.55,
+        "roughness": 0.4
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "UpperLink"
+        ],
+        "color": "#e07a2c",
+        "metalness": 0.35,
+        "roughness": 0.35
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "BaseBolt_1",
+          "BaseBolt_2",
+          "BaseBolt_3",
+          "BaseBolt_4",
+          "ShoulderPin",
+          "ElbowPin",
+          "WristFlange",
+          "GripperBase",
+          "FingerL",
+          "FingerR"
+        ],
+        "color": "#cfd6de",
+        "metalness": 0.85,
+        "roughness": 0.25
+      }
+    }
+  ]
+}

@@ -1,0 +1,1510 @@
+{
+  "name": "tied_arch_bridge",
+  "commands": [
+    {
+      "command": "component.create",
+      "params": {
+        "name": "BridgeStructure",
+        "activate": true
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "16",
+        "width": "48",
+        "height": "14",
+        "corner": [
+          0,
+          -2,
+          -14
+        ],
+        "operation": "new",
+        "name": "Box_PierLeft",
+        "body_name": "PierLeft"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "16",
+        "width": "48",
+        "height": "14",
+        "corner": [
+          224,
+          -2,
+          -14
+        ],
+        "operation": "new",
+        "name": "Box_PierRight",
+        "body_name": "PierRight"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "240",
+        "width": "44",
+        "height": "6",
+        "corner": [
+          0,
+          0,
+          0
+        ],
+        "operation": "new",
+        "name": "Box_DeckSlab",
+        "body_name": "DeckSlab"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "240",
+        "width": "4.0",
+        "height": "2.5",
+        "corner": [
+          0,
+          0,
+          6.0
+        ],
+        "operation": "new",
+        "name": "Box_CurbSouth",
+        "body_name": "CurbSouth"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "240",
+        "width": "4.0",
+        "height": "2.5",
+        "corner": [
+          0,
+          40.0,
+          6.0
+        ],
+        "operation": "new",
+        "name": "Box_CurbNorth",
+        "body_name": "CurbNorth"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "240",
+        "width": "34.0",
+        "height": "0.4",
+        "corner": [
+          0,
+          5.0,
+          6.0
+        ],
+        "operation": "new",
+        "name": "Box_Asphalt",
+        "body_name": "Asphalt"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "12.0",
+        "width": "1.0",
+        "height": "0.25",
+        "corner": [
+          10.0,
+          21.5,
+          6.4
+        ],
+        "operation": "new",
+        "name": "Box_Stripe_1",
+        "body_name": "Stripe_1"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "12.0",
+        "width": "1.0",
+        "height": "0.25",
+        "corner": [
+          30.5,
+          21.5,
+          6.4
+        ],
+        "operation": "new",
+        "name": "Box_Stripe_2",
+        "body_name": "Stripe_2"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "12.0",
+        "width": "1.0",
+        "height": "0.25",
+        "corner": [
+          51.0,
+          21.5,
+          6.4
+        ],
+        "operation": "new",
+        "name": "Box_Stripe_3",
+        "body_name": "Stripe_3"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "12.0",
+        "width": "1.0",
+        "height": "0.25",
+        "corner": [
+          71.5,
+          21.5,
+          6.4
+        ],
+        "operation": "new",
+        "name": "Box_Stripe_4",
+        "body_name": "Stripe_4"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "12.0",
+        "width": "1.0",
+        "height": "0.25",
+        "corner": [
+          92.0,
+          21.5,
+          6.4
+        ],
+        "operation": "new",
+        "name": "Box_Stripe_5",
+        "body_name": "Stripe_5"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "12.0",
+        "width": "1.0",
+        "height": "0.25",
+        "corner": [
+          112.5,
+          21.5,
+          6.4
+        ],
+        "operation": "new",
+        "name": "Box_Stripe_6",
+        "body_name": "Stripe_6"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "12.0",
+        "width": "1.0",
+        "height": "0.25",
+        "corner": [
+          133.0,
+          21.5,
+          6.4
+        ],
+        "operation": "new",
+        "name": "Box_Stripe_7",
+        "body_name": "Stripe_7"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "12.0",
+        "width": "1.0",
+        "height": "0.25",
+        "corner": [
+          153.5,
+          21.5,
+          6.4
+        ],
+        "operation": "new",
+        "name": "Box_Stripe_8",
+        "body_name": "Stripe_8"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "12.0",
+        "width": "1.0",
+        "height": "0.25",
+        "corner": [
+          174.0,
+          21.5,
+          6.4
+        ],
+        "operation": "new",
+        "name": "Box_Stripe_9",
+        "body_name": "Stripe_9"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "12.0",
+        "width": "1.0",
+        "height": "0.25",
+        "corner": [
+          194.5,
+          21.5,
+          6.4
+        ],
+        "operation": "new",
+        "name": "Box_Stripe_10",
+        "body_name": "Stripe_10"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "12.0",
+        "width": "1.0",
+        "height": "0.25",
+        "corner": [
+          215.0,
+          21.5,
+          6.4
+        ],
+        "operation": "new",
+        "name": "Box_Stripe_11",
+        "body_name": "Stripe_11"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": {
+          "origin": [
+            0,
+            2.0,
+            0
+          ],
+          "x_dir": [
+            1,
+            0,
+            0
+          ],
+          "y_dir": [
+            0,
+            0,
+            1
+          ]
+        },
+        "name": "ArchSouth_sk"
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            12.0,
+            7.1
+          ],
+          [
+            21.0,
+            15.565
+          ],
+          [
+            30.0,
+            23.294
+          ],
+          [
+            39.0,
+            30.288
+          ],
+          [
+            48.0,
+            36.544
+          ],
+          [
+            57.0,
+            42.065
+          ],
+          [
+            66.0,
+            46.85
+          ],
+          [
+            75.0,
+            50.899
+          ],
+          [
+            84.0,
+            54.211
+          ],
+          [
+            93.0,
+            56.788
+          ],
+          [
+            102.0,
+            58.628
+          ],
+          [
+            111.0,
+            59.732
+          ],
+          [
+            120.0,
+            60.1
+          ],
+          [
+            129.0,
+            59.732
+          ],
+          [
+            138.0,
+            58.628
+          ],
+          [
+            147.0,
+            56.788
+          ],
+          [
+            156.0,
+            54.211
+          ],
+          [
+            165.0,
+            50.899
+          ],
+          [
+            174.0,
+            46.85
+          ],
+          [
+            183.0,
+            42.065
+          ],
+          [
+            192.0,
+            36.544
+          ],
+          [
+            201.0,
+            30.288
+          ],
+          [
+            210.0,
+            23.294
+          ],
+          [
+            219.0,
+            15.565
+          ],
+          [
+            228.0,
+            7.1
+          ],
+          [
+            228.0,
+            2.9
+          ],
+          [
+            219.0,
+            11.365
+          ],
+          [
+            210.0,
+            19.094
+          ],
+          [
+            201.0,
+            26.087
+          ],
+          [
+            192.0,
+            32.344
+          ],
+          [
+            183.0,
+            37.865
+          ],
+          [
+            174.0,
+            42.65
+          ],
+          [
+            165.0,
+            46.699
+          ],
+          [
+            156.0,
+            50.011
+          ],
+          [
+            147.0,
+            52.587
+          ],
+          [
+            138.0,
+            54.428
+          ],
+          [
+            129.0,
+            55.532
+          ],
+          [
+            120.0,
+            55.9
+          ],
+          [
+            111.0,
+            55.532
+          ],
+          [
+            102.0,
+            54.428
+          ],
+          [
+            93.0,
+            52.587
+          ],
+          [
+            84.0,
+            50.011
+          ],
+          [
+            75.0,
+            46.699
+          ],
+          [
+            66.0,
+            42.65
+          ],
+          [
+            57.0,
+            37.865
+          ],
+          [
+            48.0,
+            32.344
+          ],
+          [
+            39.0,
+            26.087
+          ],
+          [
+            30.0,
+            19.094
+          ],
+          [
+            21.0,
+            11.365
+          ],
+          [
+            12.0,
+            2.9
+          ]
+        ],
+        "closed": true,
+        "infer": false
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "sketch": "ArchSouth_sk",
+        "distance": "2.8",
+        "direction": "symmetric",
+        "operation": "new",
+        "name": "Ext_ArchSouth",
+        "body_name": "ArchSouth"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "plane": {
+          "origin": [
+            0,
+            42.0,
+            0
+          ],
+          "x_dir": [
+            1,
+            0,
+            0
+          ],
+          "y_dir": [
+            0,
+            0,
+            1
+          ]
+        },
+        "name": "ArchNorth_sk"
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            12.0,
+            7.1
+          ],
+          [
+            21.0,
+            15.565
+          ],
+          [
+            30.0,
+            23.294
+          ],
+          [
+            39.0,
+            30.288
+          ],
+          [
+            48.0,
+            36.544
+          ],
+          [
+            57.0,
+            42.065
+          ],
+          [
+            66.0,
+            46.85
+          ],
+          [
+            75.0,
+            50.899
+          ],
+          [
+            84.0,
+            54.211
+          ],
+          [
+            93.0,
+            56.788
+          ],
+          [
+            102.0,
+            58.628
+          ],
+          [
+            111.0,
+            59.732
+          ],
+          [
+            120.0,
+            60.1
+          ],
+          [
+            129.0,
+            59.732
+          ],
+          [
+            138.0,
+            58.628
+          ],
+          [
+            147.0,
+            56.788
+          ],
+          [
+            156.0,
+            54.211
+          ],
+          [
+            165.0,
+            50.899
+          ],
+          [
+            174.0,
+            46.85
+          ],
+          [
+            183.0,
+            42.065
+          ],
+          [
+            192.0,
+            36.544
+          ],
+          [
+            201.0,
+            30.288
+          ],
+          [
+            210.0,
+            23.294
+          ],
+          [
+            219.0,
+            15.565
+          ],
+          [
+            228.0,
+            7.1
+          ],
+          [
+            228.0,
+            2.9
+          ],
+          [
+            219.0,
+            11.365
+          ],
+          [
+            210.0,
+            19.094
+          ],
+          [
+            201.0,
+            26.087
+          ],
+          [
+            192.0,
+            32.344
+          ],
+          [
+            183.0,
+            37.865
+          ],
+          [
+            174.0,
+            42.65
+          ],
+          [
+            165.0,
+            46.699
+          ],
+          [
+            156.0,
+            50.011
+          ],
+          [
+            147.0,
+            52.587
+          ],
+          [
+            138.0,
+            54.428
+          ],
+          [
+            129.0,
+            55.532
+          ],
+          [
+            120.0,
+            55.9
+          ],
+          [
+            111.0,
+            55.532
+          ],
+          [
+            102.0,
+            54.428
+          ],
+          [
+            93.0,
+            52.587
+          ],
+          [
+            84.0,
+            50.011
+          ],
+          [
+            75.0,
+            46.699
+          ],
+          [
+            66.0,
+            42.65
+          ],
+          [
+            57.0,
+            37.865
+          ],
+          [
+            48.0,
+            32.344
+          ],
+          [
+            39.0,
+            26.087
+          ],
+          [
+            30.0,
+            19.094
+          ],
+          [
+            21.0,
+            11.365
+          ],
+          [
+            12.0,
+            2.9
+          ]
+        ],
+        "closed": true,
+        "infer": false
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "sketch": "ArchNorth_sk",
+        "distance": "2.8",
+        "direction": "symmetric",
+        "operation": "new",
+        "name": "Ext_ArchNorth",
+        "body_name": "ArchNorth"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "1.5",
+        "height": "19.3933",
+        "base": [
+          34.0,
+          2.0,
+          5.0
+        ],
+        "axis": "Z",
+        "operation": "new",
+        "name": "Cyl_Hanger_S_1",
+        "body_name": "Hanger_S_1"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "1.5",
+        "height": "19.3933",
+        "base": [
+          34.0,
+          42.0,
+          5.0
+        ],
+        "axis": "Z",
+        "operation": "new",
+        "name": "Cyl_Hanger_N_1",
+        "body_name": "Hanger_N_1"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "1.5",
+        "height": "34.0963",
+        "base": [
+          55.5,
+          2.0,
+          5.0
+        ],
+        "axis": "Z",
+        "operation": "new",
+        "name": "Cyl_Hanger_S_2",
+        "body_name": "Hanger_S_2"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "1.5",
+        "height": "34.0963",
+        "base": [
+          55.5,
+          42.0,
+          5.0
+        ],
+        "axis": "Z",
+        "operation": "new",
+        "name": "Cyl_Hanger_N_2",
+        "body_name": "Hanger_N_2"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "1.5",
+        "height": "44.5983",
+        "base": [
+          77.0,
+          2.0,
+          5.0
+        ],
+        "axis": "Z",
+        "operation": "new",
+        "name": "Cyl_Hanger_S_3",
+        "body_name": "Hanger_S_3"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "1.5",
+        "height": "44.5983",
+        "base": [
+          77.0,
+          42.0,
+          5.0
+        ],
+        "axis": "Z",
+        "operation": "new",
+        "name": "Cyl_Hanger_N_3",
+        "body_name": "Hanger_N_3"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "1.5",
+        "height": "50.8996",
+        "base": [
+          98.5,
+          2.0,
+          5.0
+        ],
+        "axis": "Z",
+        "operation": "new",
+        "name": "Cyl_Hanger_S_4",
+        "body_name": "Hanger_S_4"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "1.5",
+        "height": "50.8996",
+        "base": [
+          98.5,
+          42.0,
+          5.0
+        ],
+        "axis": "Z",
+        "operation": "new",
+        "name": "Cyl_Hanger_N_4",
+        "body_name": "Hanger_N_4"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "1.5",
+        "height": "53.0",
+        "base": [
+          120.0,
+          2.0,
+          5.0
+        ],
+        "axis": "Z",
+        "operation": "new",
+        "name": "Cyl_Hanger_S_5",
+        "body_name": "Hanger_S_5"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "1.5",
+        "height": "53.0",
+        "base": [
+          120.0,
+          42.0,
+          5.0
+        ],
+        "axis": "Z",
+        "operation": "new",
+        "name": "Cyl_Hanger_N_5",
+        "body_name": "Hanger_N_5"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "1.5",
+        "height": "50.8996",
+        "base": [
+          141.5,
+          2.0,
+          5.0
+        ],
+        "axis": "Z",
+        "operation": "new",
+        "name": "Cyl_Hanger_S_6",
+        "body_name": "Hanger_S_6"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "1.5",
+        "height": "50.8996",
+        "base": [
+          141.5,
+          42.0,
+          5.0
+        ],
+        "axis": "Z",
+        "operation": "new",
+        "name": "Cyl_Hanger_N_6",
+        "body_name": "Hanger_N_6"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "1.5",
+        "height": "44.5983",
+        "base": [
+          163.0,
+          2.0,
+          5.0
+        ],
+        "axis": "Z",
+        "operation": "new",
+        "name": "Cyl_Hanger_S_7",
+        "body_name": "Hanger_S_7"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "1.5",
+        "height": "44.5983",
+        "base": [
+          163.0,
+          42.0,
+          5.0
+        ],
+        "axis": "Z",
+        "operation": "new",
+        "name": "Cyl_Hanger_N_7",
+        "body_name": "Hanger_N_7"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "1.5",
+        "height": "34.0963",
+        "base": [
+          184.5,
+          2.0,
+          5.0
+        ],
+        "axis": "Z",
+        "operation": "new",
+        "name": "Cyl_Hanger_S_8",
+        "body_name": "Hanger_S_8"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "1.5",
+        "height": "34.0963",
+        "base": [
+          184.5,
+          42.0,
+          5.0
+        ],
+        "axis": "Z",
+        "operation": "new",
+        "name": "Cyl_Hanger_N_8",
+        "body_name": "Hanger_N_8"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "1.5",
+        "height": "19.3933",
+        "base": [
+          206.0,
+          2.0,
+          5.0
+        ],
+        "axis": "Z",
+        "operation": "new",
+        "name": "Cyl_Hanger_S_9",
+        "body_name": "Hanger_S_9"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "1.5",
+        "height": "19.3933",
+        "base": [
+          206.0,
+          42.0,
+          5.0
+        ],
+        "axis": "Z",
+        "operation": "new",
+        "name": "Cyl_Hanger_N_9",
+        "body_name": "Hanger_N_9"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "2.2",
+        "width": "40.0",
+        "height": "1.8",
+        "corner": [
+          62.9,
+          2.0,
+          42.850342935528126
+        ],
+        "operation": "new",
+        "name": "Box_CrossBrace_1",
+        "body_name": "CrossBrace_1"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "2.2",
+        "width": "40.0",
+        "height": "1.8",
+        "corner": [
+          81.60000000000001,
+          2.0,
+          50.778123285322366
+        ],
+        "operation": "new",
+        "name": "Box_CrossBrace_2",
+        "body_name": "CrossBrace_2"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "2.2",
+        "width": "40.0",
+        "height": "1.8",
+        "corner": [
+          100.30000000000001,
+          2.0,
+          55.52799382716049
+        ],
+        "operation": "new",
+        "name": "Box_CrossBrace_3",
+        "body_name": "CrossBrace_3"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "2.2",
+        "width": "40.0",
+        "height": "1.8",
+        "corner": [
+          119.0,
+          2.0,
+          57.09995456104253
+        ],
+        "operation": "new",
+        "name": "Box_CrossBrace_4",
+        "body_name": "CrossBrace_4"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "2.2",
+        "width": "40.0",
+        "height": "1.8",
+        "corner": [
+          137.70000000000002,
+          2.0,
+          55.49400548696845
+        ],
+        "operation": "new",
+        "name": "Box_CrossBrace_5",
+        "body_name": "CrossBrace_5"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "2.2",
+        "width": "40.0",
+        "height": "1.8",
+        "corner": [
+          156.4,
+          2.0,
+          50.710146604938274
+        ],
+        "operation": "new",
+        "name": "Box_CrossBrace_6",
+        "body_name": "CrossBrace_6"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "2.2",
+        "width": "40.0",
+        "height": "1.8",
+        "corner": [
+          175.1,
+          2.0,
+          42.748377914951995
+        ],
+        "operation": "new",
+        "name": "Box_CrossBrace_7",
+        "body_name": "CrossBrace_7"
+      }
+    },
+    {
+      "command": "component.activate",
+      "params": {
+        "component": "root"
+      }
+    },
+    {
+      "command": "component.create",
+      "params": {
+        "name": "BridgeVehicle",
+        "activate": true
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "34.0",
+        "width": "14.0",
+        "height": "4.0",
+        "corner": [
+          20.0,
+          15.0,
+          8.6
+        ],
+        "operation": "new",
+        "name": "Box_TramChassis",
+        "body_name": "TramChassis"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "26.0",
+        "width": "13.0",
+        "height": "6.2",
+        "corner": [
+          24.0,
+          15.5,
+          12.6
+        ],
+        "operation": "new",
+        "name": "Box_TramCabin",
+        "body_name": "TramCabin"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": "2.0",
+        "width": "12.2",
+        "height": "4.0",
+        "corner": [
+          48.6,
+          15.9,
+          13.8
+        ],
+        "operation": "new",
+        "name": "Box_TramWindshield",
+        "body_name": "TramWindshield"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "4.2",
+        "height": "1.4",
+        "base": [
+          26,
+          14.6,
+          8.6
+        ],
+        "axis": "Y",
+        "operation": "new",
+        "name": "Cyl_TramWheel_1",
+        "body_name": "TramWheel_1"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "4.2",
+        "height": "1.4",
+        "base": [
+          26,
+          28.0,
+          8.6
+        ],
+        "axis": "Y",
+        "operation": "new",
+        "name": "Cyl_TramWheel_2",
+        "body_name": "TramWheel_2"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "4.2",
+        "height": "1.4",
+        "base": [
+          48,
+          14.6,
+          8.6
+        ],
+        "axis": "Y",
+        "operation": "new",
+        "name": "Cyl_TramWheel_3",
+        "body_name": "TramWheel_3"
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": "4.2",
+        "height": "1.4",
+        "base": [
+          48,
+          28.0,
+          8.6
+        ],
+        "axis": "Y",
+        "operation": "new",
+        "name": "Cyl_TramWheel_4",
+        "body_name": "TramWheel_4"
+      }
+    },
+    {
+      "command": "component.activate",
+      "params": {
+        "component": "root"
+      }
+    },
+    {
+      "command": "occurrence.ground",
+      "params": {
+        "occurrence": "BridgeStructure:1",
+        "grounded": true
+      }
+    },
+    {
+      "command": "joint.as_built",
+      "params": {
+        "type": "slider",
+        "a": "BridgeStructure",
+        "b": "BridgeVehicle",
+        "at": {
+          "occurrence": "BridgeStructure",
+          "point": [
+            37.0,
+            22.0,
+            10.0
+          ],
+          "z": [
+            1,
+            0,
+            0
+          ]
+        },
+        "name": "J_VehicleDrive"
+      }
+    },
+    {
+      "command": "joint.limits",
+      "params": {
+        "joint": "J_VehicleDrive",
+        "min": 0.0,
+        "max": 155.0
+      }
+    },
+    {
+      "command": "motion.study",
+      "params": {
+        "name": "Bridge_Load_Crossing",
+        "steps": 40,
+        "keys": [
+          {
+            "joint": "J_VehicleDrive",
+            "points": [
+              [
+                0,
+                "0"
+              ],
+              [
+                40,
+                "155"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "PierLeft",
+          "PierRight",
+          "DeckSlab",
+          "CurbSouth",
+          "CurbNorth"
+        ],
+        "color": "#9aa1a8",
+        "metalness": 0.1,
+        "roughness": 0.75
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Asphalt"
+        ],
+        "color": "#343940",
+        "metalness": 0.05,
+        "roughness": 0.9
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Stripe_1",
+          "Stripe_2",
+          "Stripe_3",
+          "Stripe_4",
+          "Stripe_5",
+          "Stripe_6",
+          "Stripe_7",
+          "Stripe_8",
+          "Stripe_9",
+          "Stripe_10",
+          "Stripe_11"
+        ],
+        "color": "#e6b83a",
+        "metalness": 0.05,
+        "roughness": 0.6
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "ArchSouth",
+          "ArchNorth"
+        ],
+        "color": "#c84638",
+        "metalness": 0.55,
+        "roughness": 0.35
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "Hanger_S_1",
+          "Hanger_N_1",
+          "Hanger_S_2",
+          "Hanger_N_2",
+          "Hanger_S_3",
+          "Hanger_N_3",
+          "Hanger_S_4",
+          "Hanger_N_4",
+          "Hanger_S_5",
+          "Hanger_N_5",
+          "Hanger_S_6",
+          "Hanger_N_6",
+          "Hanger_S_7",
+          "Hanger_N_7",
+          "Hanger_S_8",
+          "Hanger_N_8",
+          "Hanger_S_9",
+          "Hanger_N_9",
+          "CrossBrace_1",
+          "CrossBrace_2",
+          "CrossBrace_3",
+          "CrossBrace_4",
+          "CrossBrace_5",
+          "CrossBrace_6",
+          "CrossBrace_7"
+        ],
+        "color": "#d0d7de",
+        "metalness": 0.75,
+        "roughness": 0.3
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "TramChassis"
+        ],
+        "color": "#d94141",
+        "metalness": 0.3,
+        "roughness": 0.35
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "TramCabin"
+        ],
+        "color": "#eef2f6",
+        "metalness": 0.2,
+        "roughness": 0.35
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "TramWindshield"
+        ],
+        "color": "#8bc8f0",
+        "metalness": 0.1,
+        "roughness": 0.1,
+        "opacity": 0.55
+      }
+    },
+    {
+      "command": "appearance.assign",
+      "params": {
+        "bodies": [
+          "TramWheel_1",
+          "TramWheel_2",
+          "TramWheel_3",
+          "TramWheel_4"
+        ],
+        "color": "#23272e",
+        "metalness": 0.2,
+        "roughness": 0.75
+      }
+    }
+  ]
+}
