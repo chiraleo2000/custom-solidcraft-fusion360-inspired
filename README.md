@@ -37,7 +37,25 @@ cargo run --release -p solidcraft -- --sample
 ```
 
 On Windows, from this checkout: `cargo build --release -p solidcraft`, then
-`target\release\solidcraft.exe`. More commands are under [Build and run](#build-and-run).
+`target\release\solidcraft.exe`. To build the Windows `.msi` installer, standalone `.exe`,
+and portable `.zip` (requires WiX v5):
+
+```powershell
+dotnet tool install --global wix --version 5.0.2
+wix extension add -g WixToolset.UI.wixext/5.0.2 WixToolset.Util.wixext/5.0.2
+powershell -ExecutionPolicy Bypass -File packaging/windows/package.ps1 -Arch x64
+```
+
+On Linux or macOS, use the end-user installer script:
+
+```sh
+./packaging/install.sh --from-build .       # install a local release build (default: ~/.local)
+./packaging/install.sh --from <archive>     # offline install from .tar.gz, tree, or .dmg
+./packaging/install.sh --uninstall          # remove installed binaries and desktop files
+```
+
+(Without `--from` or `--from-build`, `./packaging/install.sh` downloads from GitHub Releases
+for `$SOLIDCRAFT_REPO`.) More commands are under [Build and run](#build-and-run).
 
 Questions and bugs for **this** tree:
 [issues on this fork](https://github.com/chiraleo2000/custom-solidcraft-fusion360-inspired/issues).

@@ -430,6 +430,8 @@ jobs:
             solidcraft-linux-x86_64.AppImage solidcraft-linux-x86_64.deb solidcraft-linux-x86_64.rpm; do
             test -s "$f" || { echo "::error::missing version-less copy $f"; exit 1; }
           done
+          cp ../packaging/install.sh solidcraft-install.sh
+          chmod 755 solidcraft-install.sh
           ls -l solidcraft-[!0-9]*
       - name: Checksums and notes
         run: |
