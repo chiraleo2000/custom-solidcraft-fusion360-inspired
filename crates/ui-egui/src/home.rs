@@ -392,6 +392,9 @@ pub fn show(app: &mut SolveApp, ui: &mut egui::Ui) {
             });
             ui.add_space(24.0);
             ui.horizontal_wrapped(|ui| {
+                if ui.link(app.tr("guides.menu")).clicked() {
+                    crate::guides::open(app);
+                }
                 ui.hyperlink_to("Documentation", crate::help::DOCS_URL);
                 ui.hyperlink_to("Report an Issue", "https://github.com/bherbruck/solidcraft/issues/new");
                 ui.hyperlink_to("What's new", "https://github.com/bherbruck/solidcraft/releases/latest");

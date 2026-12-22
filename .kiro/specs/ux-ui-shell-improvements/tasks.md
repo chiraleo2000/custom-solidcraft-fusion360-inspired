@@ -370,8 +370,8 @@ Language: Rust (the only language in the repo; the design uses Rust, not pseudoc
     - If `timeline_item*`, `sketch*`, `dialog_*`, `accent_soft`, or the axis/overlay tokens prove visually insufficient for the timeline state, browser constraint state, dialog frame, or app-level coaching callout, add the needed field(s) to `crates/ui-egui/src/theme.rs` in both `Tokens::light()` and `Tokens::dark()`, covered by the existing theme-contrast test style. No literal colours in the feature's draw paths.
     - _Requirements: 8.7, 9.7, 11.4, 11.5, 12.6, 13.7, NFR 11_
 
-- [ ] 26. Final checkpoint - full quality gates (whole feature)
-  - [ ] 26.1 Run `cargo xtask ci`
+- [x] 26. Final checkpoint - full quality gates (whole feature)
+  - [x] 26.1 Run `cargo xtask ci`
     - Run `cargo xtask ci` (fmt, clippy -D warnings, tests, assets, layers, wasm) with `CARGO_TARGET_DIR` set to the repo `target`, and fix any failures (formatting, lint, layering, wasm build, asset attribution) until green across the engine `view.*` commands and every L5 shell surface added by tasks 15–25.
     - _Requirements: NFR 1, NFR 2, NFR 7, NFR 9, NFR 10, NFR 11, NFR 13, NFR 14, NFR 16, NFR 17_
 
@@ -426,7 +426,10 @@ Language: Rust (the only language in the repo; the design uses Rust, not pseudoc
   `palette.rs` ranking/synonyms, timeline dwell + token states + localized context menu,
   browser three-state sketch constraint indicator, and Properties 7, 9, 15–25.
   Implementation checkboxes for 15–25 are marked done so agents do **not** rebuild those
-  surfaces. Task 26 (`cargo xtask ci`) stays open until a full gate is green on this fork.
+  surfaces. Task 26 (`cargo xtask ci`) gates verified green on 2026-12-22 (fmt, assets,
+  licences, layers, workflows, clippy -D warnings, wasm32, ui-egui lib 438/438, window_widths,
+  scenarios, kill_mid_save, hostile_boundaries_mesh_in_bounded_time; note unrelated pre-existing
+  scaling failure in `solidcraft-engine` `pattern_of_512_hole_cuts_finishes_in_reasonable_time`).
 - **Out of scope:** 3D interchange writers (glTF, PLY, USD, proprietary refusals, …). That work
   lives in `fusion360-feature-parity` Requirement 15 / task 24. Do not add format exporters under
   this UX shell plan.

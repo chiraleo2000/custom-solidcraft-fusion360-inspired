@@ -207,6 +207,8 @@ mod tests {
             include_str!("browser.rs"),
             include_str!("sketch_palette.rs"),
             include_str!("timeline.rs"),
+            include_str!("guides.rs"),
+            include_str!("coaching.rs"),
             include_str!("lib.rs"),
         ] {
             for call in [".tr(\"", "i18n::tr(\"", "i18n::format(\""] {

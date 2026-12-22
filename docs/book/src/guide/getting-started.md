@@ -78,6 +78,12 @@ rustup target add wasm32-unknown-unknown
 cd apps/solidcraft-web && trunk serve --release
 ```
 
+## Learn inside the app
+
+There are no embedded how-to videos. Open **Learn SolidCraft…** from the start page or the
+Help (`?`) menu for short feature guides and **Start tour** coaching that points at the real
+toolbar. See [Learn in the app](learning.md).
+
 ## CLI
 
 `solidcraft-cli` runs the same commands without a window:

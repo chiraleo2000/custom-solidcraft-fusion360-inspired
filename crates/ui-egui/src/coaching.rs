@@ -1,4 +1,5 @@
-//! Optional sketch coaching. Progress lives on the engine session; this module only draws it.
+//! Optional feature coaching. Progress lives on the engine session; this module only draws it.
+//! Tours are selected by `CoachingPreference.track` (empty = first solid).
 
 use egui::{RichText, Stroke, vec2};
 use serde_json::json;
@@ -11,7 +12,7 @@ struct Step {
     anchor: Option<&'static str>,
 }
 
-const STEPS: &[Step] = &[
+const FIRST_SOLID: &[Step] = &[
     Step { text_key: "coaching.step_workspace_tabs", anchor: Some("toolbar:tab.SOLID") },
     Step { text_key: "coaching.step_toolbox", anchor: None },
     Step { text_key: "coaching.step_create_sketch", anchor: Some("toolbar:sketch.create") },
@@ -24,6 +25,49 @@ const STEPS: &[Step] = &[
     Step { text_key: "coaching.step_new_component", anchor: Some("toolbar:component.create") },
     Step { text_key: "coaching.step_activate", anchor: None },
 ];
+
+const MODIFY: &[Step] = &[
+    Step { text_key: "coaching.modify_pick_edges", anchor: None },
+    Step { text_key: "coaching.modify_fillet", anchor: Some("toolbar:solid.fillet") },
+    Step { text_key: "coaching.modify_chamfer", anchor: Some("toolbar:solid.chamfer") },
+    Step { text_key: "coaching.modify_shell", anchor: Some("toolbar:solid.shell") },
+    Step { text_key: "coaching.modify_press_pull", anchor: Some("toolbar:solid.press_pull") },
+];
+
+const SHEET: &[Step] = &[
+    Step { text_key: "coaching.sheet_tab", anchor: Some("toolbar:tab.SHEET METAL") },
+    Step { text_key: "coaching.sheet_rules", anchor: Some("toolbar:sheet.rules") },
+    Step { text_key: "coaching.sheet_flange", anchor: Some("toolbar:sheet.flange") },
+    Step { text_key: "coaching.sheet_flat", anchor: Some("toolbar:sheet.flat_pattern") },
+    Step { text_key: "coaching.sheet_unfold", anchor: Some("toolbar:sheet.unfold") },
+];
+
+const MOLD: &[Step] = &[
+    Step { text_key: "coaching.mold_tab", anchor: Some("toolbar:tab.UTILITIES") },
+    Step { text_key: "coaching.mold_box", anchor: Some("toolbar:mold.box") },
+    Step { text_key: "coaching.mold_cavity", anchor: Some("toolbar:mold.cavity") },
+    Step { text_key: "coaching.mold_split", anchor: Some("toolbar:mold.split") },
+    Step { text_key: "coaching.mold_clearance", anchor: Some("toolbar:dfam.clearance") },
+];
+
+/// Stable tour ids used by Learn and `ui.coaching.start`.
+pub const TRACK_FIRST_SOLID: &str = "first_solid";
+pub const TRACK_MODIFY: &str = "modify";
+pub const TRACK_SHEET: &str = "sheet";
+pub const TRACK_MOLD: &str = "mold";
+
+fn steps_for(track: &str) -> &'static [Step] {
+    match track {
+        TRACK_MODIFY | "modify_body" => MODIFY,
+        TRACK_SHEET | "sheet_metal" => SHEET,
+        TRACK_MOLD | "mold_dfam" => MOLD,
+        _ => FIRST_SOLID,
+    }
+}
+
+fn active_steps(app: &SolveApp) -> &'static [Step] {
+    steps_for(app.coaching.track.as_str())
+}
 
 /// What to draw this frame.
 pub struct CoachingView {
@@ -40,7 +84,15 @@ pub fn refresh(app: &mut SolveApp) {
 /// Enable or disable coaching and keep the mirror in step with the engine.
 pub fn toggle(app: &mut SolveApp) {
     let enabled = !app.session.coaching.enabled;
-    let _ = app.run("ui.coaching.set", json!({"enabled": enabled, "steps": STEPS.len()}));
+    let steps = active_steps(app).len();
+    let _ = app.run("ui.coaching.set", json!({"enabled": enabled, "steps": steps}));
+    refresh(app);
+}
+
+/// Restart a named tour from step 0 and show the callouts.
+pub fn start_track(app: &mut SolveApp, track: &str) {
+    let steps = steps_for(track).len();
+    let _ = app.run("ui.coaching.start", json!({"track": track, "steps": steps}));
     refresh(app);
 }
 
@@ -51,12 +103,13 @@ pub fn new_document_cue_visible(app: &SolveApp) -> bool {
 
 pub fn coaching_view(app: &SolveApp) -> Option<CoachingView> {
     let pref = &app.coaching;
-    if !pref.enabled || pref.dismissed || pref.completed || STEPS.is_empty() {
+    let steps = active_steps(app);
+    if !pref.enabled || pref.dismissed || pref.completed || steps.is_empty() {
         return None;
     }
-    let index = pref.index.min(STEPS.len() - 1);
-    let step = STEPS.get(index)?;
-    Some(CoachingView { text: app.tr(step.text_key).to_string(), anchor: step.anchor, index, last: index + 1 >= STEPS.len() })
+    let index = pref.index.min(steps.len() - 1);
+    let step = steps.get(index)?;
+    Some(CoachingView { text: app.tr(step.text_key).to_string(), anchor: step.anchor, index, last: index + 1 >= steps.len() })
 }
 
 /// Draw the current callout. It covers only its own rectangle.
@@ -113,7 +166,7 @@ pub fn show(app: &mut SolveApp, ui: &egui::Ui) {
     {
         ui.painter().line_segment([anchor, callout], Stroke::new(1.0, tk.accent_soft));
     }
-    let steps = json!({"steps": STEPS.len()});
+    let steps = json!({"steps": active_steps(app).len()});
     if advance {
         let _ = app.run("ui.coaching.advance", steps);
         refresh(app);
@@ -134,15 +187,17 @@ mod tests {
         let mut h = Harness::new();
         let mut cases = 0usize;
         for n in 0..120 {
-            let index = n % STEPS.len();
+            let index = n % FIRST_SOLID.len();
             h.app.coaching.enabled = true;
             h.app.coaching.dismissed = false;
+            h.app.coaching.completed = false;
+            h.app.coaching.track.clear();
             h.app.coaching.index = index;
             let view = coaching_view(&h.app).expect("visible");
             assert_eq!(view.index, index);
-            assert_eq!(view.text, h.app.tr(STEPS[index].text_key));
-            assert_eq!(view.anchor, STEPS[index].anchor);
-            assert_ne!(view.text, STEPS[index].text_key, "the step text is translated");
+            assert_eq!(view.text, h.app.tr(FIRST_SOLID[index].text_key));
+            assert_eq!(view.anchor, FIRST_SOLID[index].anchor);
+            assert_ne!(view.text, FIRST_SOLID[index].text_key, "the step text is translated");
             cases += 1;
         }
         h.app.coaching.dismissed = true;
@@ -151,12 +206,24 @@ mod tests {
         h.app.coaching.enabled = false;
         assert!(coaching_view(&h.app).is_none());
         assert!(cases >= 100, "property ran {cases} times");
-        assert!(STEPS.iter().any(|step| step.text_key == "coaching.step_workspace_tabs"));
-        assert!(STEPS.iter().any(|step| step.text_key == "coaching.step_toolbox"));
-        assert!(STEPS.iter().any(|step| step.text_key == "coaching.step_extrude"));
-        assert!(STEPS.iter().any(|step| step.text_key == "coaching.step_fully_defined"));
-        assert!(STEPS.iter().any(|step| step.text_key == "coaching.step_new_component"));
-        assert!(STEPS.iter().any(|step| step.text_key == "coaching.step_activate"));
+        assert!(FIRST_SOLID.iter().any(|step| step.text_key == "coaching.step_workspace_tabs"));
+        assert!(FIRST_SOLID.iter().any(|step| step.text_key == "coaching.step_toolbox"));
+        assert!(FIRST_SOLID.iter().any(|step| step.text_key == "coaching.step_extrude"));
+        assert!(FIRST_SOLID.iter().any(|step| step.text_key == "coaching.step_fully_defined"));
+        assert!(FIRST_SOLID.iter().any(|step| step.text_key == "coaching.step_new_component"));
+        assert!(FIRST_SOLID.iter().any(|step| step.text_key == "coaching.step_activate"));
+    }
+
+    #[test]
+    fn modify_track_uses_its_own_steps() {
+        let mut h = Harness::new();
+        h.app.coaching.enabled = true;
+        h.app.coaching.dismissed = false;
+        h.app.coaching.completed = false;
+        h.app.coaching.track = TRACK_MODIFY.into();
+        h.app.coaching.index = 0;
+        let view = coaching_view(&h.app).expect("visible");
+        assert_eq!(view.text, h.app.tr("coaching.modify_pick_edges"));
     }
 
     /// Feature: ux-ui-shell-improvements, Property 25: The new-document cue is shown exactly when the design has no features

@@ -16,6 +16,9 @@ pub struct CoachingPreference {
     pub dismissed: bool,
     /// The sequence has been completed at least once.
     pub completed: bool,
+    /// Which guided tour is active (`first_solid`, `modify`, `sheet`, `mold`, …). Empty = first solid.
+    #[serde(default)]
+    pub track: String,
 }
 
 fn default_enabled() -> bool {
@@ -24,8 +27,17 @@ fn default_enabled() -> bool {
 
 impl Default for CoachingPreference {
     fn default() -> Self {
-        CoachingPreference { enabled: true, index: 0, dismissed: false, completed: false }
+        CoachingPreference { enabled: true, index: 0, dismissed: false, completed: false, track: String::new() }
     }
+}
+
+/// Start (or restart) a named guided tour from step 0.
+pub fn coaching_start_track(pref: &mut CoachingPreference, track: &str) {
+    pref.enabled = true;
+    pref.index = 0;
+    pref.dismissed = false;
+    pref.completed = false;
+    pref.track = track.trim().to_string();
 }
 
 /// Read saved settings. A missing or malformed value is the first-run default.
@@ -73,6 +85,7 @@ pub fn coaching_state(pref: &CoachingPreference, steps: usize) -> Value {
         "dismissed": pref.dismissed,
         "completed": pref.completed,
         "steps": steps,
+        "track": pref.track,
     })
 }
 
@@ -89,7 +102,7 @@ mod tests {
                 for enabled in [false, true] {
                     for dismissed in [false, true] {
                         for completed in [false, true] {
-                            let mut pref = CoachingPreference { enabled, index: start, dismissed, completed };
+                            let mut pref = CoachingPreference { enabled, index: start, dismissed, completed, ..Default::default() };
                             coaching_advance(&mut pref, steps);
                             let last = steps - 1;
                             if start >= last {
@@ -116,7 +129,7 @@ mod tests {
         for enabled in [false, true] {
             for index in 0..30 {
                 for completed in [false, true] {
-                    let mut pref = CoachingPreference { enabled, index, dismissed: false, completed };
+                    let mut pref = CoachingPreference { enabled, index, dismissed: false, completed, ..Default::default() };
                     coaching_dismiss(&mut pref);
                     assert_eq!(pref.enabled, enabled, "dismiss does not change enabled");
                     assert!(pref.dismissed);

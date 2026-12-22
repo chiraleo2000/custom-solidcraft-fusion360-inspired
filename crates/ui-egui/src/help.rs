@@ -54,6 +54,7 @@ pub fn run(app: &mut SolveApp, ctx: &egui::Context, item: &str) {
             app.keymap.read_only = true;
         }
         "crashes" => crate::crash_ui::open(app),
+        "guides" => crate::guides::open(app),
         "coaching" => crate::coaching::toggle(app),
         "report" => {
             let dialog = app.dialog.clone();
@@ -72,6 +73,7 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context, anchor: egui::Pos2) {
             crate::frame::area(egui::Id::new("sc_help_menu")).fixed_pos(anchor).constrain(true).order(egui::Order::Foreground).show(ctx, |ui| {
                 crate::context_menu::menu_frame(ui, |ui| {
                     for (id, label) in [
+                        ("guides", "guides.menu"),
                         ("docs", "Documentation"),
                         ("about", "About SolidCraft"),
                         ("shortcuts", "Keyboard Shortcuts"),
@@ -96,6 +98,7 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context, anchor: egui::Pos2) {
         ctx.data_mut(|d| d.insert_temp(egui::Id::new("sc_help_opened"), false));
     }
     about(app, ctx);
+    crate::guides::show(app, ctx);
     crate::crash_ui::show(app, ctx);
 }
 

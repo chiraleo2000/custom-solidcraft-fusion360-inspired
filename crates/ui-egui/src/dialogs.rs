@@ -286,6 +286,8 @@ pub struct Dialog {
     pub collapsed: bool,
     /// Parameters the dialog doesn't show but the command needs (kept when editing).
     pub extra: serde_json::Map<String, Value>,
+    /// Registry command that opened this dialog (for Learn tips).
+    pub command_id: Option<String>,
 }
 
 /// Can a selection go into an input that accepts `a`? (Planar-ness is checked when picking.)
@@ -320,6 +322,7 @@ impl Dialog {
             focus: true,
             collapsed: false,
             extra: serde_json::Map::new(),
+            command_id: None,
         }
     }
 
@@ -544,6 +547,7 @@ impl Dialog {
         {
             inp.items = default_profiles(s);
         }
+        d.command_id = Some(id.to_string());
         d.advance();
         Some(d)
     }
@@ -1393,6 +1397,15 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context) {
         });
         if d.collapsed {
             return;
+        }
+        if let Some(id) = d.command_id.as_deref()
+            && let Some(tip) = crate::guides::dialog_tip(app, id)
+        {
+            ui.add_space(2.0);
+            ui.allocate_ui(vec2(total, 0.0), |ui| {
+                ui.set_max_width(total);
+                ui.add(egui::Label::new(RichText::new(tip).color(t.text_dim).size(11.5)).wrap());
+            });
         }
         ui.add_space(2.0);
         // A sizing pass initially offers almost no height to an auto-sized window.

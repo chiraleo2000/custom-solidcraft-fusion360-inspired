@@ -5,6 +5,7 @@
 # User guide
 
 - [Getting started](guide/getting-started.md)
+- [Learn in the app](guide/learning.md)
 - [A tour of the window](guide/ui-tour.md)
 - [Sketching and constraints](guide/sketching.md)
 - [Solid features](guide/features.md)

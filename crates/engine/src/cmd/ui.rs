@@ -5,25 +5,29 @@ use serde_json::Value;
 
 use super::CommandSpec;
 use crate::coaching::{self, coaching_state};
-use crate::params::{bad, bool_};
+use crate::params::{bad, bool_, str_};
 use crate::{Result, Session};
 
 pub static COMMANDS: &[CommandSpec] = &[
     CommandSpec::new("ui.coaching.set", "Set Coaching", set)
         .noundo()
         .doc_only()
-        .params("enabled: bool. Stores whether the coaching layer is on. Returns {enabled, index, dismissed, completed, steps}"),
+        .params("enabled: bool. Stores whether the coaching layer is on. Returns {enabled, index, dismissed, completed, steps, track}"),
     CommandSpec::new("ui.coaching.advance", "Advance Coaching", advance).noundo().doc_only().params(
-        "steps: number of coaching steps (from the UI table). Moves to the next step; the last step marks the sequence complete. Returns {enabled, index, dismissed, completed, steps}",
+        "steps: number of coaching steps (from the UI table). Moves to the next step; the last step marks the sequence complete. Returns {enabled, index, dismissed, completed, steps, track}",
     ),
     CommandSpec::new("ui.coaching.dismiss", "Dismiss Coaching Step", dismiss)
         .noundo()
         .doc_only()
-        .params("steps?: number of coaching steps. Hides the current step without disabling the layer. Returns {enabled, index, dismissed, completed, steps}"),
+        .params("steps?: number of coaching steps. Hides the current step without disabling the layer. Returns {enabled, index, dismissed, completed, steps, track}"),
     CommandSpec::new("ui.coaching.state", "Coaching State", state)
         .noundo()
         .doc_only()
-        .params("(steps?: number). Returns {enabled, index, dismissed, completed, steps} without changing anything"),
+        .params("(steps?: number). Returns {enabled, index, dismissed, completed, steps, track} without changing anything"),
+    CommandSpec::new("ui.coaching.start", "Start Coaching Track", start_track)
+        .noundo()
+        .doc_only()
+        .params("track: text (first_solid|modify|sheet|mold). Restarts that guided tour from step 0. Returns {enabled, index, dismissed, completed, steps, track}"),
     CommandSpec::new("ui.select_filter", "Selection Filter", select_filter)
         .noundo()
         .doc_only()
@@ -77,6 +81,17 @@ fn dismiss(s: &mut Session, p: &Value) -> Result<Value> {
 
 fn state(s: &mut Session, p: &Value) -> Result<Value> {
     let steps = steps_of("ui.coaching.state", p, false)?;
+    Ok(coaching_state(&s.coaching, steps))
+}
+
+fn start_track(s: &mut Session, p: &Value) -> Result<Value> {
+    let cmd = "ui.coaching.start";
+    let track = str_(p, "track").ok_or_else(|| bad(cmd, "`track` must be text"))?;
+    if track.len() > 64 {
+        return Err(bad(cmd, "`track` is too long"));
+    }
+    let steps = steps_of(cmd, p, false)?;
+    coaching::coaching_start_track(&mut s.coaching, track);
     Ok(coaching_state(&s.coaching, steps))
 }
 
@@ -205,6 +220,14 @@ mod tests {
         let v = run(&mut s, "ui.coaching.state", json!({"steps": 6}));
         assert_eq!(v["index"], json!(1));
         assert_eq!(v["dismissed"], json!(true));
+        let v = run(&mut s, "ui.coaching.start", json!({"track": "modify", "steps": 5}));
+        assert_eq!(v["track"], json!("modify"));
+        assert_eq!(v["index"], json!(0));
+        assert_eq!(v["enabled"], json!(true));
+        assert_eq!(v["dismissed"], json!(false));
+        assert_eq!(v["completed"], json!(false));
+        assert_eq!(s.doc.to_json(), doc);
+        assert_eq!(s.undo.len(), undo);
     }
 
     #[test]

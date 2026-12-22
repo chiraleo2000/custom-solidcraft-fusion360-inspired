@@ -10,6 +10,7 @@
 *.swp
 /.claude/worktrees/
 /target-snapshot
+/demo-shots/
 __pycache__/
 # Agent / private toolchain scratch and generated outputs (never commit)
 /.cargo-*/

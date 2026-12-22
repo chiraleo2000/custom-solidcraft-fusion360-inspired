@@ -37,6 +37,7 @@ pub mod fonts;
 pub mod frame;
 pub mod gizmo;
 pub mod gpu;
+pub mod guides;
 pub mod help;
 pub mod home;
 pub mod i18n;
@@ -226,6 +227,8 @@ pub struct SolveApp {
     pub keymap: keymap::Keymap,
     /// The Help menu and the About window.
     pub help: help::HelpState,
+    /// Learn / Feature Guides window.
+    pub guides: guides::GuidesState,
     /// An editable local issue draft and optional captured app frame.
     pub issue_report: issue_report::ReportState,
     /// The Crash Reports window.
@@ -305,6 +308,7 @@ impl SolveApp {
             sbox: shortcut_box::ShortcutBox::default(),
             keymap: keymap::Keymap::default(),
             help: help::HelpState::default(),
+            guides: guides::GuidesState::default(),
             issue_report: issue_report::ReportState::default(),
             crashes: crash_ui::CrashUi::default(),
             toolbar_custom: toolbar_custom::ToolbarCustom::default(),
