@@ -28,7 +28,7 @@ pub static COMMANDS: &[CommandSpec] = &[
         .at("DRAWING", "CREATE")
         .icon("sketch")
         .noundo()
-        .params("sheet?"),
+        .params("sheet?; path?: optional .svg output file"),
     CommandSpec::new("drawing.break_view", "Break View", break_view).at("DRAWING", "CREATE").icon("sketch").params(
         "sheet?; stations: [a, b] along the view's horizontal axis; origin?: [x,y]. The outline stays the true model extent",
     ),
@@ -645,15 +645,32 @@ fn export_meta(sheet: &DrawingSheet, segs: usize, lost: Vec<String>) -> Value {
 }
 
 fn export_svg(s: &mut Session, p: &Value) -> Result<Value> {
+    let cmd = "drawing.export_svg";
+    let path = match str_(p, "path") {
+        Some(raw) if !raw.trim().is_empty() => {
+            if raw.len() > 4_000 {
+                return Err(bad(cmd, "path is too long"));
+            }
+            Some(raw)
+        }
+        _ => None,
+    };
     let i = sheet_index(s, p)?;
     let draw = compose_sheet(s, i)?;
     let svg = write_drawing_svg(&draw.segs, &draw.texts);
+    if let Some(path) = path {
+        solidcraft_io::vfs::write(path, svg.as_bytes()).map_err(|e| bad(cmd, e.to_string()))?;
+    }
     let meta = {
-        let Some(slot) = s.doc_mut().drawings.get_mut(i) else { return Err(bad("drawing.export_svg", "no drawing sheet")) };
+        let Some(slot) = s.doc_mut().drawings.get_mut(i) else { return Err(bad(cmd, "no drawing sheet")) };
         slot.svg = svg.clone();
         let lost = lost_report(slot);
         let mut meta = export_meta(slot, draw.segs.len(), lost);
         meta["svg"] = json!(svg);
+        if let Some(path) = path {
+            meta["path"] = json!(path);
+            meta["bytes"] = json!(svg.len());
+        }
         meta
     };
     s.refresh();
@@ -672,7 +689,7 @@ fn export_pdf(s: &mut Session, p: &Value) -> Result<Value> {
     let page = paper_mm(&sheet.paper);
     let title = if sheet.title.is_empty() { "SolidCraft" } else { sheet.title.as_str() };
     let pdf = write_drawing_pdf_titled(page, title, &draw.segs, &draw.texts);
-    std::fs::write(path, pdf).map_err(|e| bad(cmd, e.to_string()))?;
+    solidcraft_io::vfs::write(path, pdf.as_bytes()).map_err(|e| bad(cmd, e.to_string()))?;
     let outline = sheet.views.iter().map(|v| v.outline).fold(0.0, f64::max);
     let mut meta = export_meta(&sheet, draw.segs.len(), lost_report(&sheet));
     meta["path"] = json!(path);
@@ -694,7 +711,7 @@ pub(super) fn export_dxf(s: &mut Session, p: &Value) -> Result<Value> {
         return Err(bad(cmd, "the drawing has no model edges"));
     }
     let dxf = write_drawing_dxf(&draw.segs, &draw.texts);
-    std::fs::write(path, dxf).map_err(|e| bad(cmd, e.to_string()))?;
+    solidcraft_io::vfs::write(path, dxf.as_bytes()).map_err(|e| bad(cmd, e.to_string()))?;
     let sheet = s.doc.drawings.get(i).cloned().ok_or_else(|| bad(cmd, "no drawing sheet"))?;
     let mut meta = export_meta(&sheet, lines, lost_report(&sheet));
     meta["path"] = json!(path);

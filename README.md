@@ -30,8 +30,9 @@ That is the workspace tour, not a separate frame for every one of the 479 comman
 
 ## Run this fork
 
-Build it yourself. There is no store listing for Custom SolidCraft.
+Build it yourself, or download the latest build from this fork's [GitHub Releases](https://github.com/chiraleo2000/custom-solidcraft-fusion360-inspired/releases/latest).
 
+- **[Download Latest Release](https://github.com/chiraleo2000/custom-solidcraft-fusion360-inspired/releases/latest)** — Windows installer (`.msi` with Desktop & Start Menu shortcuts), standalone `.exe`, portable `.zip`, and Linux/macOS `install.sh`.
 - **[Illustrated User Manual](docs/book/src/guide/user-manual.md)** — workspace tour with annotated screenshots, 12 built-in samples, Static Stress & Strength calculator, and GPU acceleration tips.
 - **[Step-by-step Model Tutorials](docs/book/src/guide/model-tutorials.md)** — build the 8:1 6-gear gearbox, air duct fan, Arduino UNO + shield, tied arch bridge, bicycle, and 3-DOF robot arm.
 

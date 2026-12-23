@@ -555,6 +555,29 @@ impl SolveApp {
             }
             return;
         }
+        match id {
+            "file.export" => {
+                toolbar::export_3d_any(self);
+                return;
+            }
+            "drawing.export_pdf" => {
+                toolbar::export_drawing(self, "pdf");
+                return;
+            }
+            "drawing.export_dxf" => {
+                toolbar::export_drawing(self, "dxf");
+                return;
+            }
+            "drawing.export_svg" => {
+                toolbar::export_drawing(self, "svg");
+                return;
+            }
+            "sketch.export_dxf" => {
+                toolbar::export_sketch_dxf(self);
+                return;
+            }
+            _ => {}
+        }
         if !sketch_tools::start_hook(self, id) {
             return;
         }

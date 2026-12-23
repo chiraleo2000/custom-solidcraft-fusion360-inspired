@@ -1,88 +1,34 @@
-SolidCraft is open-source parametric 3D CAD in Rust: sketch, constrain, extrude, and change a
-parameter to watch the timeline rebuild. [Documentation](https://bherbruck.github.io/solidcraft/)
-· [try it in the browser](https://bherbruck.github.io/solidcraft/app/) ·
-[contributing](https://github.com/bherbruck/solidcraft/blob/main/CONTRIBUTING.md) ·
-[issues](https://github.com/bherbruck/solidcraft/issues). AI agents can model with it over MCP:
-`solidcraft-cli mcp` ([how](https://bherbruck.github.io/solidcraft/guide/mcp.html)).
+**Custom SolidCraft v{version}** — an open-source, pure-Rust parametric 3D CAD application inspired by modern mechanical engineering workflows (sketches with constraints, feature timeline, assemblies with joints, sheet metal, plastic features, static stress & strength calculation, and GPU-accelerated viewport).
 
-**Why 0.7:** this is a minor bump because the design file format moved to version 15 (sketches
-on cylinder caps and sheet metal panels need new references), and because it adds new features.
+Repository: [chiraleo2000/custom-solidcraft-fusion360-inspired](https://github.com/chiraleo2000/custom-solidcraft-fusion360-inspired)
+· [Illustrated User Manual](https://github.com/chiraleo2000/custom-solidcraft-fusion360-inspired/blob/dev/docs/book/src/guide/user-manual.md)
+· [Step-by-step Model Tutorials](https://github.com/chiraleo2000/custom-solidcraft-fusion360-inspired/blob/dev/docs/book/src/guide/model-tutorials.md)
+· [Report Issues](https://github.com/chiraleo2000/custom-solidcraft-fusion360-inspired/issues)
 
-**What's new**
-- **Sketching on stacked extrudes works again.** Creating a sketch on the top face of an extrude
-  stacked on another failed with "operation failed" since 0.3
-  ([#489](https://github.com/bherbruck/solidcraft/issues/489)). It's fixed, and every flat face
-  of the test models is now checked for this on every change.
-- **Select Other:** hold or right-click to pick something hidden under something else; click
-  again to cycle through what's underneath.
-- **Tabs are named after their file** instead of "Untitled".
-- **Modelling:** a flange angle and height per edge, Patch fills non-planar loops, sketches on
-  cylinder caps and on sheet metal faces, and a feature rename updates everything that refers to
-  it.
-- **Fixes:** revolve with edges on the axis, shell and fillet with small rounds, Join keeps face
-  attachments, and STEP export writes each lump of a body as its own solid.
-- **Navigation and UI:** orbiting from empty space turns around the visible geometry, Ctrl+drag
-  orbits in every preset, toolbar drops land across labels and gaps, Combine previews before OK,
-  and sketch constraints accept the sketch's own x / y axes.
-- Opening a design reads its metadata and preview through a bounded, seekable reader; the docs
-  and web app have link preview cards.
+### Why v{version}
+Patch release focused on everyday desktop usability, standard 3D & 2D drawing export workflows, GPU performance, built-in interactive samples, and analytical static stress calculation.
 
-**File format.** Designs are now format 15 (`solidcraft/15`). SolidCraft 0.6 and older can't
-open designs saved by 0.7, as a container or as JSON; keep a copy of a file you may still open
-in 0.6. Files from every earlier version still open in 0.7.
+### What's new
+- **Standard 3D & 2D Drawing Exports (Native Save As Dialogs):**
+  - Unified **File ▸ Export 3D Model…** dialog with descriptive standard format filters: **STEP (ISO 10303)**, **IGES**, **STL**, **3MF**, **OBJ (+ MTL)**, **glTF 2.0**, **GLB**, **PLY**, **OpenUSD (`.usda`)**, **COLLADA (`.dae`)**, **AMF**, and **X3D**.
+  - **File ▸ Export 2D Drawing** submenu & `DRAWING` ribbon export actions: **PDF Drawing (ISO 32000-1)**, **AutoCAD DXF**, **SVG Vector Drawing**, and **Sketch DXF**. Automatically generates a standard multi-view orthographic + isometric drawing sheet with title block & parts list if none exists yet.
+  - Automatic standard file extension handling when saving without typing an extension.
+  - `drawing.export_svg` now accepts an optional `path` parameter and writes via VFS like PDF/DXF.
+- **12 Built-in Interactive Samples:** Home › Samples now includes 6 foundational parts plus 6 interactive assemblies (`8:1 6-Gear Gearbox`, `Air Duct Axial Fan`, `Arduino UNO + Shield`, `Tied Arch Bridge`, `Diamond-Frame Bicycle`, `3-DOF Robot Arm`) with live joints.
+- **Static Stress & Strength Calculator (`SOLID › INSPECT › Static Stress`):** Analytic Euler-Bernoulli cantilever & simply-supported 3-point bending, axial load, Saint-Venant rectangular torsion, combined Von Mises stress, deflection, Factor of Safety, and color-coded `PASS` / `CAUTION` / `FAIL` status across all 14 built-in engineering materials (with custom `yield_strength` override via JSON/CLI).
+- **GPU Acceleration & Lower CPU Load:** Requests `PowerPreference::HighPerformance` + `SurfaceConfig::HIGH_THROUGHPUT`, reuses GPU vertex buffers in-place (`queue.write_buffer`), zero-allocation 208-byte camera uniforms, scratch-buffer translucent sorting, and cached reference-image quad buffers. Set `SOLIDCRAFT_GPU_INFO=1` to inspect the active GPU adapter.
+- **Desktop Installer Polish:** Windows `.msi` installer now creates both **Desktop** and **Start Menu** shortcuts alongside file associations for `.solidcraft`, `.step`/`.stp`, `.igs`/`.iges`, `.3mf`, and `.stl`. Includes Linux/macOS `solidcraft-install.sh`.
+- **Illustrated User Manual:** Added `docs/book/src/guide/user-manual.md` with annotated screenshots covering the workspace, 12 samples, Static Stress dialog, and interactive showcase gallery.
 
-**Known limitations**
-- Some faces still need the fixed-plane fallback for sketches: side faces Join merged from two
-  extrudes ([#491](https://github.com/bherbruck/solidcraft/issues/491)), faces split by a later
-  feature ([#492](https://github.com/bherbruck/solidcraft/issues/492)), Cut walls and chamfer
-  faces ([#493](https://github.com/bherbruck/solidcraft/issues/493)), faces after Revolve,
-  Offset Face or Boss ([#494](https://github.com/bherbruck/solidcraft/issues/494)) and sheet
-  metal thickness faces ([#495](https://github.com/bherbruck/solidcraft/issues/495)).
-- Cutting a coaxial cylinder from a thin disc can lose a little volume
-  ([#500](https://github.com/bherbruck/solidcraft/issues/500)); an edge flange with different
-  per-edge angles leaves gaps at the corners
-  ([#501](https://github.com/bherbruck/solidcraft/issues/501)).
-- More in [ROADMAP.md](https://github.com/bherbruck/solidcraft/blob/main/ROADMAP.md#known-limitations).
+### Which file?
+- **Windows (x64):**
+  - `solidcraft-{version}-windows-x64.msi` (or `solidcraft-windows-x64.msi`) — standard installer with Start Menu & Desktop shortcuts.
+  - `SolidCraft-{version}-windows-x64.exe` — standalone app executable (runs directly).
+  - `solidcraft-{version}-windows-x64-portable.zip` (or `solidcraft-windows-x64-portable.zip`) — portable archive (no install required).
+- **Linux / macOS (when built by Actions):** `.AppImage`, `.deb`, `.rpm`, `.flatpak`, `.snap`, `.dmg`, or `solidcraft-install.sh`.
+- **Checksums:** verify with `sha256sum -c SHA256SUMS.txt --ignore-missing`.
 
-**Upgrading from 0.5 or earlier.** 0.6 renamed SolveCraft to SolidCraft and made the zip
-container the default save format. `.solvecraft` designs, old settings folders and
-`SOLVECRAFT_*` variables are still picked up, and `solvecraft-cli` still forwards to
-`solidcraft-cli`. Want plain JSON? Use **File ▸ Save As JSON…** or `--save design.json`. On
-macOS, replace `SolveCraft.app` with `SolidCraft.app`. Details:
-[compatibility notes](https://github.com/bherbruck/solidcraft/blob/main/docs/compatibility.md).
+### Important note
+These packages are **unsigned**. On Windows, if SmartScreen shows *"Windows protected your PC"*, click **More info → Run anyway**. On macOS, right-click `SolidCraft.app` and choose **Open** on first launch.
 
-Documentation, the browser app and the Flatpak feed use the SolidCraft project Pages URLs.
-
-**Which file?**
-- **Windows:** `SolidCraft-{version}-windows-x64.exe` runs as is. Or install the `.msi`, or unzip the
-  `-portable.zip` (x64, x86 and arm64).
-- **macOS 11+** (Apple silicon and Intel): open the `.dmg` and drag `SolidCraft.app` onto Applications.
-  The CLI is in `solidcraft-cli-{version}-macos-universal.zip`.
-- **Linux** (x86_64 and aarch64, glibc 2.35+): the `.AppImage` (`chmod +x`, then run it), the
-  `.deb` or `.rpm`, the `.flatpak` (`flatpak install --user <file>`), the `.snap`
-  (`sudo snap install --dangerous <file>`, or `sudo snap install solidcraft` from the Snap Store), or the `.tar.gz`.
-- **FreeBSD:** `tar -xzf solidcraft-{version}-freebsd-x86_64.tar.gz --strip-components 1 -C /usr/local`.
-- **Web:** `solidcraft-web-{version}.zip` is a static site to host yourself.
-- `SHA256SUMS.txt`: `sha256sum -c SHA256SUMS.txt --ignore-missing`.
-- Files without a version in the name (`solidcraft-windows-x64.msi`, `solidcraft-linux-x86_64.AppImage`, …)
-  are the same packages under fixed names, for download links that always fetch the latest release.
-
-For Flatpak feed installation and updates, add Flathub for the required runtime before
-installing SolidCraft; keep both remotes in the same user installation:
-
-```sh
-flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-flatpak remote-add --user --if-not-exists solidcraft https://bherbruck.github.io/solidcraft/flatpak/solidcraft.flatpakrepo
-flatpak install --user solidcraft ai.storyteller.solvecraft
-flatpak run ai.storyteller.solvecraft
-```
-
-Single-file `.flatpak` bundles include the runtime repository address; missing runtimes
-still need an internet connection. [Linux installation details](https://bherbruck.github.io/solidcraft/guide/getting-started.html#linux-flatpak).
-
-The builds aren't signed yet. On macOS, right-click `SolidCraft.app` in Applications and choose
-**Open** the first time (or run `xattr -dr com.apple.quarantine /Applications/SolidCraft.app`).
-On Windows, SmartScreen may say "Windows protected your PC": **More info**, then **Run anyway**.
-Licences are built in (Help ▸ About ▸ Licences, `solidcraft-cli licences`); the packages also
-install `THIRD-PARTY-LICENSES.txt`.
-
+Licences are built into **Help ▸ About ▸ Licences** (`solidcraft-cli licences`) and shipped as `THIRD-PARTY-LICENSES.txt` (MIT OR Apache-2.0).

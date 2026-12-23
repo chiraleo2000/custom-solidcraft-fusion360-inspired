@@ -94,16 +94,22 @@ fn services() -> Services {
                 .map(|p| p.to_string_lossy().to_string())
         })),
         pick_save: Some(Box::new(|name: &str, exts: &[&str]| {
-            let dialog = rfd::FileDialog::new().set_file_name(name);
-            let dialog = if exts == [io::DESIGN_EXT, "json"] {
-                if name.ends_with(".json") {
+            let mut dialog = rfd::FileDialog::new().set_file_name(name);
+            if exts == [io::DESIGN_EXT, "json"] {
+                dialog = if name.ends_with(".json") {
                     dialog.add_filter("Plain JSON design", &["json"]).add_filter("SolidCraft container", &[io::DESIGN_EXT])
                 } else {
                     dialog.add_filter("SolidCraft container", &[io::DESIGN_EXT]).add_filter("Plain JSON design", &["json"])
+                };
+            } else if exts.len() > 2 {
+                for &ext in exts {
+                    let (label, list) = format_filter(ext);
+                    dialog = dialog.add_filter(label, list);
                 }
-            } else {
-                dialog.add_filter("File", exts)
-            };
+            } else if let Some(&first) = exts.first() {
+                let (label, list) = format_filter(first);
+                dialog = dialog.add_filter(label, list);
+            }
             dialog.save_file().map(|p| p.to_string_lossy().to_string())
         })),
         graphics_path: graphics_path().map(|p| p.to_string_lossy().to_string()),
@@ -124,6 +130,29 @@ fn services() -> Services {
             }
             let _ = command.spawn();
         })),
+    }
+}
+
+fn format_filter(ext: &str) -> (&'static str, &'static [&'static str]) {
+    match ext.to_ascii_lowercase().as_str() {
+        "step" | "stp" => ("STEP 3D CAD (ISO 10303)", &["step", "stp"]),
+        "iges" | "igs" => ("IGES 3D CAD", &["iges", "igs"]),
+        "stl" => ("STL 3D Print Mesh", &["stl"]),
+        "3mf" => ("3MF 3D Manufacturing Format", &["3mf"]),
+        "obj" => ("Wavefront OBJ Mesh", &["obj"]),
+        "gltf" => ("glTF 2.0 3D Model", &["gltf"]),
+        "glb" => ("glTF 2.0 Binary", &["glb"]),
+        "ply" => ("PLY Polygon Mesh", &["ply"]),
+        "usda" | "usd" => ("OpenUSD 3D Scene", &["usda", "usd"]),
+        "dae" => ("COLLADA 3D Exchange", &["dae"]),
+        "amf" => ("AMF Additive Manufacturing", &["amf"]),
+        "x3d" => ("X3D Web 3D", &["x3d"]),
+        "pdf" => ("PDF Engineering Drawing", &["pdf"]),
+        "dxf" => ("AutoCAD DXF 2D Drawing", &["dxf"]),
+        "svg" => ("SVG Vector Drawing", &["svg"]),
+        "json" => ("Plain JSON Design", &["json"]),
+        "solidcraft" => ("SolidCraft Design", &["solidcraft"]),
+        _ => ("File", &["*"]),
     }
 }
 

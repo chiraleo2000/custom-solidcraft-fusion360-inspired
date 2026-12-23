@@ -243,3 +243,31 @@ fn an_old_drawing_sheet_still_loads() {
     let again: DrawingSheet = serde_json::from_str(&serde_json::to_string(&sheet).unwrap()).unwrap();
     assert_eq!(sheet, again);
 }
+
+#[test]
+fn drawing_exports_write_valid_svg_pdf_and_dxf() {
+    let mut s = Session::default();
+    box_sheet(&mut s);
+    let dir = std::env::temp_dir().join(format!("solidcraft-draw-export-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let svg_path = dir.join("sheet.svg");
+    let pdf_path = dir.join("sheet.pdf");
+    let dxf_path = dir.join("sheet.dxf");
+
+    let svg_res = s.execute("drawing.export_svg", &json!({"path": svg_path.to_string_lossy()})).unwrap();
+    assert!(svg_res["bytes"].as_u64().unwrap() > 50);
+    let svg_txt = std::fs::read_to_string(&svg_path).unwrap();
+    assert!(svg_txt.contains("<svg"), "{svg_txt}");
+
+    let pdf_res = s.execute("drawing.export_pdf", &json!({"path": pdf_path.to_string_lossy()})).unwrap();
+    assert!(pdf_res["lines"].as_u64().unwrap() > 0);
+    let pdf_bytes = std::fs::read(&pdf_path).unwrap();
+    assert!(pdf_bytes.starts_with(b"%PDF-1."));
+
+    let dxf_res = s.execute("drawing.export_dxf", &json!({"path": dxf_path.to_string_lossy()})).unwrap();
+    assert!(dxf_res["lines"].as_u64().unwrap() > 0);
+    let dxf_txt = std::fs::read_to_string(&dxf_path).unwrap();
+    assert!(dxf_txt.contains("ENTITIES") && dxf_txt.contains("EOF"));
+
+    let _ = std::fs::remove_dir_all(&dir);
+}

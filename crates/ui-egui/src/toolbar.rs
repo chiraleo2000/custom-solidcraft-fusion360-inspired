@@ -394,38 +394,48 @@ fn file_menu(app: &mut SolveApp, ctx: &egui::Context) {
                     close = true;
                 }
                 ui.separator();
-                if item_if(ui, "Export STL…", "", shown) {
-                    export(app, "stl");
+                if item_if(ui, "Export 3D Model…", "", shown) {
+                    export_3d_any(app);
                     close = true;
                 }
-                if item_if(ui, "Export STEP…", "", shown) {
-                    export(app, "step");
-                    close = true;
-                }
-                if item_if(ui, "Export 3MF…", "", shown) {
-                    export(app, "3mf");
-                    close = true;
-                }
-                if item_if(ui, "Export OBJ…", "", shown) {
-                    export(app, "obj");
-                    close = true;
-                }
-                if item_if(ui, "Export glTF…", "", shown) {
-                    export(app, "gltf");
-                    close = true;
-                }
-                if item_if(ui, "Export GLB…", "", shown) {
-                    export(app, "glb");
-                    close = true;
-                }
-                if item_if(ui, "Export PLY…", "", shown) {
-                    export(app, "ply");
-                    close = true;
-                }
-                if item_if(ui, "Export USD…", "", shown) {
-                    export(app, "usda");
-                    close = true;
-                }
+                ui.add_enabled_ui(shown, |ui| {
+                    ui.menu_button("Export 3D Format", |ui| {
+                        for (label, ext) in [
+                            ("STEP (.step)…", "step"),
+                            ("IGES (.iges)…", "iges"),
+                            ("STL (.stl)…", "stl"),
+                            ("3MF (.3mf)…", "3mf"),
+                            ("OBJ (.obj)…", "obj"),
+                            ("glTF (.gltf)…", "gltf"),
+                            ("GLB (.glb)…", "glb"),
+                            ("PLY (.ply)…", "ply"),
+                            ("USD (.usda)…", "usda"),
+                            ("COLLADA (.dae)…", "dae"),
+                            ("AMF (.amf)…", "amf"),
+                            ("X3D (.x3d)…", "x3d"),
+                        ] {
+                            if ui.button(label).clicked() {
+                                export(app, ext);
+                                close = true;
+                                ui.close();
+                            }
+                        }
+                    });
+                    ui.menu_button("Export 2D Drawing", |ui| {
+                        for (label, ext) in [("PDF Drawing (.pdf)…", "pdf"), ("DXF Drawing (.dxf)…", "dxf"), ("SVG Drawing (.svg)…", "svg")] {
+                            if ui.button(label).clicked() {
+                                export_drawing(app, ext);
+                                close = true;
+                                ui.close();
+                            }
+                        }
+                        if ui.button("Sketch DXF (.dxf)…").clicked() {
+                            export_sketch_dxf(app);
+                            close = true;
+                            ui.close();
+                        }
+                    });
+                });
                 if item(ui, "Export Design as JSON…", "") {
                     export(app, "json");
                     close = true;
@@ -481,12 +491,67 @@ fn save_as_with_extension(app: &mut SolveApp, extension: &str) {
     }
 }
 
+fn ensure_ext(path: String, default_ext: &str) -> String {
+    if std::path::Path::new(&path).extension().is_none() { format!("{path}.{default_ext}") } else { path }
+}
+
 fn export(app: &mut SolveApp, ext: &str) {
     let name = format!("{}.{ext}", app.session.doc.name);
-    if let Some(p) = app.services.pick_save.as_ref().and_then(|f| f(&name, &[ext]))
-        && app.run("file.export", json!({"path": p})).is_ok()
-    {
-        app.set_status(format!("Exported {p}"), false);
+    if let Some(p) = app.services.pick_save.as_ref().and_then(|f| f(&name, &[ext])) {
+        let p = ensure_ext(p, ext);
+        if app.run("file.export", json!({"path": p})).is_ok() {
+            app.set_status(format!("Exported {p}"), false);
+        }
+    }
+}
+
+/// Unified Save As dialog offering every standard 3D CAD & mesh format.
+pub fn export_3d_any(app: &mut SolveApp) {
+    let name = format!("{}.step", app.session.doc.name);
+    let exts = ["step", "iges", "stl", "3mf", "obj", "gltf", "glb", "ply", "usda", "dae", "amf", "x3d"];
+    if let Some(p) = app.services.pick_save.as_ref().and_then(|f| f(&name, &exts)) {
+        let p = ensure_ext(p, "step");
+        if app.run("file.export", json!({"path": p})).is_ok() {
+            app.set_status(format!("Exported {p}"), false);
+        }
+    }
+}
+
+/// Export a 2D engineering drawing (PDF, DXF, or SVG). If the design has no drawing sheet yet,
+/// creates a standard multi-view orthographic + isometric sheet with title block & parts list.
+pub fn export_drawing(app: &mut SolveApp, ext: &str) {
+    if app.session.doc.drawings.is_empty() && !app.session.world_state().bodies.is_empty() {
+        let title = app.session.doc.name.clone();
+        let _ = app.run("drawing.create", json!({"name": "Sheet 1"}));
+        let _ = app.run("drawing.base_view", json!({"direction": [0, -1, 0], "origin": [60, 120], "hidden": true}));
+        let _ = app.run("drawing.project", json!({"side": "above", "origin": [60, 185], "hidden": true}));
+        let _ = app.run("drawing.project", json!({"side": "right", "origin": [145, 120], "hidden": true}));
+        let _ = app.run("drawing.base_view", json!({"direction": [1, -1, 1], "origin": [215, 175]}));
+        let _ = app.run("drawing.title_block", json!({"size": "A4", "template": "iso", "title": title}));
+        let _ = app.run("drawing.parts_list", json!({}));
+    }
+    let name = format!("{}.{ext}", app.session.doc.name);
+    let cmd = match ext {
+        "pdf" => "drawing.export_pdf",
+        "dxf" => "drawing.export_dxf",
+        _ => "drawing.export_svg",
+    };
+    if let Some(p) = app.services.pick_save.as_ref().and_then(|f| f(&name, &[ext])) {
+        let p = ensure_ext(p, ext);
+        if app.run(cmd, json!({"path": p})).is_ok() {
+            app.set_status(format!("Exported {p}"), false);
+        }
+    }
+}
+
+/// Export the active or selected sketch profile as a 2D AutoCAD DXF file.
+pub fn export_sketch_dxf(app: &mut SolveApp) {
+    let name = format!("{}_sketch.dxf", app.session.doc.name);
+    if let Some(p) = app.services.pick_save.as_ref().and_then(|f| f(&name, &["dxf"])) {
+        let p = ensure_ext(p, "dxf");
+        if app.run("sketch.export_dxf", json!({"path": p})).is_ok() {
+            app.set_status(format!("Exported {p}"), false);
+        }
     }
 }
 
