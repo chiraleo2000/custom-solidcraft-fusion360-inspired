@@ -32,6 +32,12 @@ jobs:
           published="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" \
             --jq 'select(.draft == false and .published_at != null) | .tag_name')"
           test "$published" = "$RELEASE_TAG"
-          gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main \
+          if ! gh api "repos/$GITHUB_REPOSITORY/pages" >/dev/null 2>&1; then
+            echo "GitHub Pages is not enabled on $GITHUB_REPOSITORY; skipping Flatpak Pages deployment."
+            echo "Skipped Flatpak Pages deployment (GitHub Pages not enabled)." >>"$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          default_branch="$(gh api "repos/$GITHUB_REPOSITORY" --jq .default_branch)"
+          gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref "$default_branch" \
             -f release_tag="$RELEASE_TAG"
-          echo "Requested the combined Pages deployment for $RELEASE_TAG" >>"$GITHUB_STEP_SUMMARY"
+          echo "Requested the combined Pages deployment for $RELEASE_TAG on $default_branch" >>"$GITHUB_STEP_SUMMARY"

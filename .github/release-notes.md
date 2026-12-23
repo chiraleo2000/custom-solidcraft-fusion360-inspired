@@ -6,9 +6,11 @@ Repository: [chiraleo2000/custom-solidcraft-fusion360-inspired](https://github.c
 · [Report Issues](https://github.com/chiraleo2000/custom-solidcraft-fusion360-inspired/issues)
 
 ### Why v{version}
-Patch release focused on everyday desktop usability, standard 3D & 2D drawing export workflows, GPU performance, built-in interactive samples, and analytical static stress calculation.
+Patch release restoring top-level File menu CAD/mesh export shortcuts (`Export STEP…`, `Export STL…`, `Export 3MF…`, `Export IGES…`) and fixing cross-platform release automation (`macos-15` runner and fork-safe Flatpak Pages workflow), building on all v0.7.1 features.
 
 ### What's new
+- **File Menu Export Fixes:** Kept **Export STEP…**, **Export STL…**, **Export 3MF…**, and **Export IGES…** directly at the top level alongside **Export 3D Model…**, **More 3D Formats ▸**, and **Export 2D Drawing ▸** (`PDF`, `DXF`, `SVG`, `Sketch DXF`).
+- **Release Pipeline Fixes:** Updated macOS universal build runner from deprecated `macos-14` to `macos-15` so all platforms build cleanly (Windows x64/x86/arm64, macOS universal, Linux x86_64/aarch64 AppImage/deb/rpm/tar.gz/Flatpak/Snap, FreeBSD, Web). Updated `flatpak-pages.yml` to skip cleanly when GitHub Pages is disabled and target the repository's default branch.
 - **Standard 3D & 2D Drawing Exports (Native Save As Dialogs):**
   - Unified **File ▸ Export 3D Model…** dialog with descriptive standard format filters: **STEP (ISO 10303)**, **IGES**, **STL**, **3MF**, **OBJ (+ MTL)**, **glTF 2.0**, **GLB**, **PLY**, **OpenUSD (`.usda`)**, **COLLADA (`.dae`)**, **AMF**, and **X3D**.
   - **File ▸ Export 2D Drawing** submenu & `DRAWING` ribbon export actions: **PDF Drawing (ISO 32000-1)**, **AutoCAD DXF**, **SVG Vector Drawing**, and **Sketch DXF**. Automatically generates a standard multi-view orthographic + isometric drawing sheet with title block & parts list if none exists yet.

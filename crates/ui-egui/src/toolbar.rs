@@ -398,13 +398,25 @@ fn file_menu(app: &mut SolveApp, ctx: &egui::Context) {
                     export_3d_any(app);
                     close = true;
                 }
+                if item_if(ui, "Export STEP…", "", shown) {
+                    export(app, "step");
+                    close = true;
+                }
+                if item_if(ui, "Export STL…", "", shown) {
+                    export(app, "stl");
+                    close = true;
+                }
+                if item_if(ui, "Export 3MF…", "", shown) {
+                    export(app, "3mf");
+                    close = true;
+                }
+                if item_if(ui, "Export IGES…", "", shown) {
+                    export(app, "iges");
+                    close = true;
+                }
                 ui.add_enabled_ui(shown, |ui| {
-                    ui.menu_button("Export 3D Format", |ui| {
+                    ui.menu_button("More 3D Formats", |ui| {
                         for (label, ext) in [
-                            ("STEP (.step)…", "step"),
-                            ("IGES (.iges)…", "iges"),
-                            ("STL (.stl)…", "stl"),
-                            ("3MF (.3mf)…", "3mf"),
                             ("OBJ (.obj)…", "obj"),
                             ("glTF (.gltf)…", "gltf"),
                             ("GLB (.glb)…", "glb"),
