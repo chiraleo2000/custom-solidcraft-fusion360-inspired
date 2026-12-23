@@ -493,7 +493,7 @@ jobs:
       - id: snapstore
         name: Check for Snap Store credentials
         env:
-          SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
+          SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets['SNAPCRAFT_STORE_CREDENTIALS'] }}
         run: |
           if [ -n "$SNAPCRAFT_STORE_CREDENTIALS" ]; then
             echo "configured=true" >>"$GITHUB_OUTPUT"
@@ -505,7 +505,7 @@ jobs:
           steps.snapstore.outputs.configured == 'true' && (github.event_name == 'schedule' ||
           (github.ref == 'refs/heads/release' && (github.event_name == 'push' || inputs.draft)))
         env:
-          SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
+          SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets['SNAPCRAFT_STORE_CREDENTIALS'] }}
         working-directory: artifacts
         run: |
           sudo snap install snapcraft --classic
