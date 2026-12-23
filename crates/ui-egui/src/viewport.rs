@@ -326,6 +326,18 @@ fn build_scene(app: &SolveApp) -> GpuScene {
     // Bodies where their occurrences place them.
     let st = s.world_state();
     let active_bodies = s.active_occurrence_path.as_ref().and_then(|p| s.occurrence_bodies(p, true).ok());
+    let mut est_tris = 0usize;
+    let mut est_segs = 0usize;
+    for b in &st.bodies {
+        if !app.session.body_visible(&b.name) || app.preview.replaced.contains(&b.name) {
+            continue;
+        }
+        let m = b.mesh();
+        est_tris = est_tris.saturating_add(m.triangles.len());
+        est_segs = est_segs.saturating_add(m.edges.iter().map(|e| e.len().saturating_sub(1)).sum::<usize>());
+    }
+    sc.reserve_tris(est_tris);
+    sc.reserve_lines(est_segs);
     for b in &st.bodies {
         if !app.session.body_visible(&b.name) || app.preview.replaced.contains(&b.name) {
             continue;

@@ -511,6 +511,12 @@
   "guides.search.title": "모든 명령 찾기",
   "guides.search.blurb": "S 도구 상자는 리본을 뒤지지 않고 이름이나 동의어로 명령을 검색합니다.",
   "guides.search.steps": "디자인 작업 공간 어디서나 S를 누르세요\n이름이나 동의어를 입력하세요 (필렛, 플랜지, 돌출…)\nEnter를 누르면 강조된 명령이 실행됩니다",
+  "guides.manual.title": "사용자 매뉴얼 및 정적 응력 해석",
+  "guides.manual.blurb": "굽힘, 축력, 비틀림, 폰 미제스 응력, 처짐량, 안전율을 확인합니다.",
+  "guides.manual.steps": "솔리드 › 검사 › 정적 응력을 엽니다\n바디, 재질, 지지 조건(외팔보/단순지지), 하중을 선택합니다\n계산을 눌러 응력(MPa), 처짐(mm), 안전율, 상태를 확인합니다",
+  "guides.tutorials.title": "인터랙티브 쇼케이스 모델",
+  "guides.tutorials.blurb": "8:1 기어박스, 덕트 팬, Arduino UNO, 아치교, 자전거, 로봇 암 단계별 제작 가이드.",
+  "guides.tutorials.steps": "홈 › 샘플에서 아무 쇼케이스 카드를 엽니다\n조립 › 애니메이션 또는 조인트 구동으로 움직임을 확인합니다\n아래 문서 링크에서 전체 파라메트릭 제작 단계를 봅니다",
   "component.status.sketch_in_component": "새 부품이 활성입니다. 평면을 골라 스케치하세요",
   "ui.component_and_sketch": "부품과 스케치"
 }

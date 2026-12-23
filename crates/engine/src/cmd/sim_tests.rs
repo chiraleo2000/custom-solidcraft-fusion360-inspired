@@ -1,4 +1,4 @@
-﻿//! Static studies, generative candidates, and the cases that must refuse a result.
+//! Static studies, generative candidates, and the cases that must refuse a result.
 
 use serde_json::{Value, json};
 
@@ -216,4 +216,69 @@ fn a_pinned_only_end_is_under_constrained() {
     assert!(err.to_string().contains("under-constrained"), "{err}");
     assert_eq!(s.doc.to_json(), before);
     assert_eq!(features(&s), 1);
+}
+
+#[test]
+fn static_stress_reports_strength_von_mises_fos_and_simply_supported() {
+    let mut s = Session::default();
+    beam(&mut s); // 100 x 10 x 10 mm
+    let inertia = 10.0 * 1000.0 / 12.0;
+
+    // Cantilever Steel: low load -> pass, high load -> fail.
+    let ok = run(&mut s, "sim.static", json!({"name": "SteelOk", "body": "Beam", "material": "Steel", "force": 100}));
+    let expected_b = 100.0 * 100.0 * 5.0 / inertia; // 60 MPa
+    assert_eq!(ok["material"], "Steel");
+    assert_eq!(ok["yield_mpa"], 250.0);
+    assert_eq!(ok["support"], "cantilever");
+    assert!(rel(ok["bending_stress_mpa"].as_f64().unwrap(), expected_b) < 1e-6, "{ok}");
+    assert!(rel(ok["von_mises_max_mpa"].as_f64().unwrap(), expected_b) < 1e-6, "{ok}");
+    assert!(rel(ok["safety_factor"].as_f64().unwrap(), 250.0 / expected_b) < 1e-6, "{ok}");
+    assert_eq!(ok["status"], "pass");
+
+    let caution = run(&mut s, "sim.static", json!({"name": "SteelCaution", "body": "Beam", "material": "Steel", "force": 250}));
+    assert_eq!(caution["status"], "caution");
+
+    let fail = run(&mut s, "sim.static", json!({"name": "SteelFail", "body": "Beam", "material": "Steel", "force": 600}));
+    assert_eq!(fail["status"], "fail");
+
+    // Simply-supported 3-point bending: delta = F L^3 / (48 E I), sigma_b = F L c / (4 I).
+    let ss = run(&mut s, "sim.static", json!({"name": "SS", "body": "Beam", "material": "Steel", "support": "simply_supported", "force": 400}));
+    let ss_delta = 400.0 * 1_000_000.0 / (48.0 * 200_000.0 * inertia);
+    let ss_stress = 400.0 * 100.0 * 5.0 / (4.0 * inertia);
+    assert_eq!(ss["method"], "solidcraft-beam-simply-supported");
+    assert!(rel(ss["tip_mm"].as_f64().unwrap(), ss_delta) < 1e-6, "{ss}");
+    assert!(rel(ss["bending_stress_mpa"].as_f64().unwrap(), ss_stress) < 1e-6, "{ss}");
+
+    // Combined bending + axial + torque Von Mises with custom yield_strength.
+    let combo = run(
+        &mut s,
+        "sim.static",
+        json!({
+            "name": "Combo",
+            "body": "Beam",
+            "material": "Aluminum",
+            "force": 100,
+            "axial_force": 500,
+            "torque": 2000,
+            "yield_strength": 300
+        }),
+    );
+    let sb: f64 = expected_b;
+    let sa: f64 = 500.0 / 100.0; // 5 MPa
+    let alpha: f64 = (1.0 / 3.0) * (1.0 - 0.630 * (1.0 - 1.0 / 12.0));
+    let tau: f64 = 2000.0 / (alpha * 10.0 * 100.0);
+    let vm: f64 = ((sb + sa).powi(2) + 3.0 * tau.powi(2)).sqrt();
+    assert_eq!(combo["yield_mpa"], 300.0);
+    assert!(rel(combo["axial_stress_mpa"].as_f64().unwrap(), sa) < 1e-6, "{combo}");
+    assert!(rel(combo["torsional_stress_mpa"].as_f64().unwrap(), tau) < 1e-6, "{combo}");
+    assert!(rel(combo["von_mises_max_mpa"].as_f64().unwrap(), vm) < 1e-6, "{combo}");
+    assert!(rel(combo["safety_factor"].as_f64().unwrap(), 300.0 / vm) < 1e-6, "{combo}");
+
+    // Hostile engineering inputs are rejected cleanly without mutating the document.
+    let before = s.doc.to_json();
+    assert!(s.execute("sim.static", &json!({"body": "Beam", "axial_force": f64::NAN})).is_err());
+    assert!(s.execute("sim.static", &json!({"body": "Beam", "torque": f64::INFINITY})).is_err());
+    assert!(s.execute("sim.static", &json!({"body": "Beam", "yield_strength": -50})).is_err());
+    assert!(s.execute("sim.static", &json!({"body": "Beam", "support": "floating"})).is_err());
+    assert_eq!(s.doc.to_json(), before);
 }

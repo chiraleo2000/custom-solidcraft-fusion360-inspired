@@ -511,6 +511,12 @@
   "guides.search.title": "Jeden Befehl finden",
   "guides.search.blurb": "Die S-Befehlssuche durchsucht Bezeichnungen und Synonyme, ohne die Werkzeugleiste absuchen zu müssen.",
   "guides.search.steps": "Überall im Konstruktionsbereich S drücken\nEinen Namen oder ein Synonym eingeben (Abrundung, Flansch, Extrudieren…)\nEingabetaste führt den markierten Befehl aus",
+  "guides.manual.title": "Benutzerhandbuch & Statische Festigkeit",
+  "guides.manual.blurb": "Biegung, Axialkraft, Torsion, Vergleichsspannung (Von Mises), Durchbiegung und Sicherheitsfaktor prüfen.",
+  "guides.manual.steps": "KÖRPER › PRÜFEN › Statische Spannung öffnen\nKörper, Werkstoff, Lagerung (Kragträger oder Einfeldträger) und Lasten wählen\nBerechnen klicken, um Spannung (MPa), Durchbiegung (mm), Sicherheit und Status zu prüfen",
+  "guides.tutorials.title": "Interaktive Beispielmodelle",
+  "guides.tutorials.blurb": "Schritt-für-Schritt-Anleitungen für 8:1-Getriebe, Kanallüfter, Arduino UNO, Bogenbrücke, Fahrrad und Roboterarm.",
+  "guides.tutorials.steps": "Ein Beispiel aus Startseite › Beispiele öffnen\nÜber BAUGRUPPE › Animieren oder Gelenke bewegen die Mechanik prüfen\nDokumentation öffnen für die vollständige parametrische Anleitung",
   "component.status.sketch_in_component": "Die neue Komponente ist aktiv. Wählen Sie eine Ebene zum Skizzieren",
   "ui.component_and_sketch": "Komponente und Skizze"
 }

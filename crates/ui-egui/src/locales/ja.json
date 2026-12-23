@@ -524,6 +524,12 @@
   "guides.search.title": "あらゆるコマンドを探す",
   "guides.search.blurb": "S ツールボックスではリボンを探し回らずに名前や別名で検索できます。",
   "guides.search.steps": "デザイン ワークスペースのどこでも S を押します\n名前や別名を入力します (フィレット、フランジ、押し出し…)\nEnter でハイライトされたコマンドを実行します",
+  "guides.manual.title": "ユーザー マニュアルと静的応力解析",
+  "guides.manual.blurb": "曲げ・軸力・ねじり・ミーゼス応力・たわみ・安全率をすばやく計算します。",
+  "guides.manual.steps": "ソリッド › 検査 › 静的応力 を開きます\nボディ、材料、支持条件（片持ち／単純支持）、荷重を入力します\n計算を押して応力 (MPa)、たわみ (mm)、安全率、判定を確認します",
+  "guides.tutorials.title": "インタラクティブ サンプル モデル",
+  "guides.tutorials.blurb": "8:1 ギアボックス、ダクト ファン、Arduino UNO、アーチ橋、自転車、ロボット アームの手順書。",
+  "guides.tutorials.steps": "ホーム › サンプル から任意のカードを開きます\nアセンブリ › アニメーション またはジョイント駆動で動作を確認します\n下のドキュメントでパラメトリック作成手順を開きます",
   "component.status.sketch_in_component": "新しいコンポーネントがアクティブです。平面を選んでスケッチします",
   "ui.component_and_sketch": "コンポーネントとスケッチ"
 }

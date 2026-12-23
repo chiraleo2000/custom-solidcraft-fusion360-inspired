@@ -1014,6 +1014,14 @@ pub fn paint(p: &Painter, r: Rect, name: &str, ink: Color32, fill: Color32, acce
             pen.line(&[(7.0, 7.0), (17.0, 17.0)], ink);
             pen.line(&[(17.0, 7.0), (7.0, 17.0)], ink);
         }
+        // Static Stress: cantilever beam with stress bands and downward force arrow.
+        "sim_static" => {
+            pen.line(&[(3.0, 6.0), (3.0, 21.0)], ink);
+            pen.poly(&[(3.0, 12.0), (9.0, 12.0), (9.0, 16.0), (3.0, 16.0)], Color32::from_rgb(220, 65, 55), ink);
+            pen.poly(&[(9.0, 12.0), (15.0, 12.0), (15.0, 16.0), (9.0, 16.0)], Color32::from_rgb(245, 185, 50), ink);
+            pen.poly(&[(15.0, 12.0), (21.0, 12.0), (21.0, 16.0), (15.0, 16.0)], Color32::from_rgb(65, 140, 225), ink);
+            pen.arrow((19.0, 3.0), (19.0, 11.0), a);
+        }
         "warning" => {
             pen.poly(&[(12.0, 3.0), (21.0, 20.0), (3.0, 20.0)], Color32::from_rgb(250, 200, 60), ink);
             pen.line(&[(12.0, 9.0), (12.0, 14.0)], ink);

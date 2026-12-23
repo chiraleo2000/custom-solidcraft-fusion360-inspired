@@ -61,6 +61,22 @@ const GUIDES: &[Guide] = &[
         docs_path: Some("guide/ui-tour.html"),
         commands: &[],
     },
+    Guide {
+        title_key: "guides.manual.title",
+        blurb_key: "guides.manual.blurb",
+        steps_key: "guides.manual.steps",
+        track: None,
+        docs_path: Some("guide/user-manual.html"),
+        commands: &["sim.static"],
+    },
+    Guide {
+        title_key: "guides.tutorials.title",
+        blurb_key: "guides.tutorials.blurb",
+        steps_key: "guides.tutorials.steps",
+        track: None,
+        docs_path: Some("guide/model-tutorials.html"),
+        commands: &[],
+    },
 ];
 
 #[derive(Default)]

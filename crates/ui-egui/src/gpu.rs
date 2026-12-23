@@ -42,60 +42,68 @@ pub struct GpuScene {
 }
 
 impl GpuScene {
+    /// Pre-allocate space for `tri_count` opaque triangles (avoids repeated reallocations).
+    pub fn reserve_tris(&mut self, tri_count: usize) {
+        self.tris.reserve(tri_count.saturating_mul(3).saturating_mul(TRI_SIZE));
+    }
+    /// Pre-allocate space for `seg_count` depth-tested line segments.
+    pub fn reserve_lines(&mut self, seg_count: usize) {
+        self.lines.reserve(seg_count.saturating_mul(LINE_SIZE));
+    }
     pub fn tri(&mut self, p: [f32; 3], n: [f32; 3], c: [u8; 4]) {
-        for v in p.iter().chain(&n) {
-            self.tris.extend_from_slice(&v.to_le_bytes());
-        }
-        self.tris.extend_from_slice(&c);
+        pack_tri(&mut self.tris, p, n, c);
     }
     pub fn trans_tri(&mut self, p: [f32; 3], n: [f32; 3], c: [u8; 4]) {
-        for v in p.iter().chain(&n) {
-            self.trans.extend_from_slice(&v.to_le_bytes());
-        }
-        self.trans.extend_from_slice(&c);
+        pack_tri(&mut self.trans, p, n, c);
     }
     /// A line shown only where the model hides it.
     pub fn hidden_line(&mut self, a: [f32; 3], b: [f32; 3], c: [u8; 4], width: f32) {
-        for v in a.iter().chain(&b) {
-            self.hidden.extend_from_slice(&v.to_le_bytes());
-        }
-        self.hidden.extend_from_slice(&c);
-        self.hidden.extend_from_slice(&width.to_le_bytes());
+        pack_line(&mut self.hidden, a, b, c, width);
     }
     pub fn glass_tri(&mut self, p: [f32; 3], n: [f32; 3], c: [u8; 4]) {
-        for v in p.iter().chain(&n) {
-            self.glass.extend_from_slice(&v.to_le_bytes());
-        }
-        self.glass.extend_from_slice(&c);
+        pack_tri(&mut self.glass, p, n, c);
     }
     pub fn ghost_tri(&mut self, p: [f32; 3], n: [f32; 3], c: [u8; 4]) {
-        for v in p.iter().chain(&n) {
-            self.ghost.extend_from_slice(&v.to_le_bytes());
-        }
-        self.ghost.extend_from_slice(&c);
+        pack_tri(&mut self.ghost, p, n, c);
     }
     pub fn xray_tri(&mut self, p: [f32; 3], n: [f32; 3], c: [u8; 4]) {
-        for v in p.iter().chain(&n) {
-            self.xray.extend_from_slice(&v.to_le_bytes());
-        }
-        self.xray.extend_from_slice(&c);
+        pack_tri(&mut self.xray, p, n, c);
     }
     /// A line under everything (see [`GpuScene::under`]).
     pub fn under_line(&mut self, a: [f32; 3], b: [f32; 3], c: [u8; 4], width: f32) {
-        for v in a.iter().chain(&b) {
-            self.under.extend_from_slice(&v.to_le_bytes());
-        }
-        self.under.extend_from_slice(&c);
-        self.under.extend_from_slice(&width.to_le_bytes());
+        pack_line(&mut self.under, a, b, c, width);
     }
     pub fn line(&mut self, a: [f32; 3], b: [f32; 3], c: [u8; 4], width: f32, on_top: bool) {
         let out = if on_top { &mut self.overlay } else { &mut self.lines };
-        for v in a.iter().chain(&b) {
-            out.extend_from_slice(&v.to_le_bytes());
-        }
-        out.extend_from_slice(&c);
-        out.extend_from_slice(&width.to_le_bytes());
+        pack_line(out, a, b, c, width);
     }
+}
+
+#[inline]
+fn pack_tri(out: &mut Vec<u8>, p: [f32; 3], n: [f32; 3], c: [u8; 4]) {
+    let mut b = [0u8; TRI_SIZE];
+    b[0..4].copy_from_slice(&p[0].to_le_bytes());
+    b[4..8].copy_from_slice(&p[1].to_le_bytes());
+    b[8..12].copy_from_slice(&p[2].to_le_bytes());
+    b[12..16].copy_from_slice(&n[0].to_le_bytes());
+    b[16..20].copy_from_slice(&n[1].to_le_bytes());
+    b[20..24].copy_from_slice(&n[2].to_le_bytes());
+    b[24..28].copy_from_slice(&c);
+    out.extend_from_slice(&b);
+}
+
+#[inline]
+fn pack_line(out: &mut Vec<u8>, a: [f32; 3], b: [f32; 3], c: [u8; 4], width: f32) {
+    let mut buf = [0u8; LINE_SIZE];
+    buf[0..4].copy_from_slice(&a[0].to_le_bytes());
+    buf[4..8].copy_from_slice(&a[1].to_le_bytes());
+    buf[8..12].copy_from_slice(&a[2].to_le_bytes());
+    buf[12..16].copy_from_slice(&b[0].to_le_bytes());
+    buf[16..20].copy_from_slice(&b[1].to_le_bytes());
+    buf[20..24].copy_from_slice(&b[2].to_le_bytes());
+    buf[24..28].copy_from_slice(&c);
+    buf[28..32].copy_from_slice(&width.to_le_bytes());
+    out.extend_from_slice(&buf);
 }
 
 pub type SceneSlot = Arc<Mutex<Option<GpuScene>>>;
@@ -170,6 +178,13 @@ pub struct AccessMap {
 struct Batch {
     buffer: wgpu::Buffer,
     count: u32,
+    capacity: usize,
+}
+
+struct CachedQuad {
+    corners: [[f32; 3]; 4],
+    opacity: f32,
+    batch: Batch,
 }
 
 #[derive(Default)]
@@ -181,6 +196,9 @@ struct Batches {
     /// The glass triangles as built, and the view direction they were last sorted for.
     glass_cpu: Vec<u8>,
     glass_sorted_for: Option<[f32; 3]>,
+    /// Reused scratch storage for back-to-front translucent sorting (no per-orbit allocations).
+    sort_scratch: Vec<(f32, usize)>,
+    sorted_glass: Vec<u8>,
     lines: Option<Batch>,
     hidden: Option<Batch>,
     overlays: Option<Batch>,
@@ -190,22 +208,22 @@ struct Batches {
 }
 
 impl Batches {
-    fn take(&mut self, device: &wgpu::Device, key: u64, slot: &SceneSlot) {
+    fn take(&mut self, device: &wgpu::Device, queue: &wgpu::Queue, key: u64, slot: &SceneSlot) {
         if self.key == Some(key) {
             return;
         }
         if let Some(sc) = slot.lock().ok().and_then(|mut s| s.take()) {
-            self.tris = upload(device, "sc_tris", &sc.tris, TRI_SIZE);
-            self.trans = upload(device, "sc_trans", &sc.trans, TRI_SIZE);
-            self.glass = upload_with(device, "sc_glass", &sc.glass, TRI_SIZE, wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST);
+            upload_reuse(device, queue, &mut self.tris, "sc_tris", &sc.tris, TRI_SIZE);
+            upload_reuse(device, queue, &mut self.trans, "sc_trans", &sc.trans, TRI_SIZE);
+            upload_reuse(device, queue, &mut self.glass, "sc_glass", &sc.glass, TRI_SIZE);
             self.glass_cpu = sc.glass;
             self.glass_sorted_for = None;
-            self.lines = upload(device, "sc_lines", &sc.lines, LINE_SIZE);
-            self.hidden = upload(device, "sc_hidden", &sc.hidden, LINE_SIZE);
-            self.overlays = upload(device, "sc_overlay", &sc.overlay, LINE_SIZE);
-            self.ghost = upload(device, "sc_ghost", &sc.ghost, TRI_SIZE);
-            self.xray = upload(device, "sc_xray", &sc.xray, TRI_SIZE);
-            self.under = upload(device, "sc_under", &sc.under, LINE_SIZE);
+            upload_reuse(device, queue, &mut self.lines, "sc_lines", &sc.lines, LINE_SIZE);
+            upload_reuse(device, queue, &mut self.hidden, "sc_hidden", &sc.hidden, LINE_SIZE);
+            upload_reuse(device, queue, &mut self.overlays, "sc_overlay", &sc.overlay, LINE_SIZE);
+            upload_reuse(device, queue, &mut self.ghost, "sc_ghost", &sc.ghost, TRI_SIZE);
+            upload_reuse(device, queue, &mut self.xray, "sc_xray", &sc.xray, TRI_SIZE);
+            upload_reuse(device, queue, &mut self.under, "sc_under", &sc.under, LINE_SIZE);
             self.key = Some(key);
         }
     }
@@ -240,8 +258,8 @@ struct Resources {
     sampler: wgpu::Sampler,
     /// Textures by image id: (version, bind group).
     textures: std::collections::HashMap<u64, (u64, wgpu::BindGroup)>,
-    /// This frame's quads: (image id, vertices).
-    quads: Vec<(u64, Batch)>,
+    /// Cached quad vertex buffers by image id (avoids per-frame buffer allocations).
+    quads: std::collections::HashMap<u64, CachedQuad>,
     access_bgl: wgpu::BindGroupLayout,
     /// The accessibility depth map (a 1 × 1 stand-in when there is none) and its version.
     access_bind: wgpu::BindGroup,
@@ -805,7 +823,7 @@ impl Resources {
             image_bgl,
             sampler,
             textures: Default::default(),
-            quads: Vec::new(),
+            quads: Default::default(),
             tri: solid("sc_tris", "fs_solid", None, depth(wgpu::CompareFunction::Less, true)),
             tri_cut: t.depth.filter(|f| f.has_stencil_aspect()).map(|format| {
                 // The visible surface marks the stencil: 1 where it is a back face (the cap).
@@ -852,40 +870,94 @@ impl Resources {
     }
 }
 
-fn upload(device: &wgpu::Device, label: &str, bytes: &[u8], stride: usize) -> Option<Batch> {
-    upload_with(device, label, bytes, stride, wgpu::BufferUsages::VERTEX)
+/// Upload vertex/instance bytes into an existing GPU buffer when it fits, or allocate a
+/// slightly over-sized reusable buffer (`VERTEX | COPY_DST`) so hover, preview, and edit updates
+/// avoid destroying and reallocating GPU buffers every frame.
+fn upload_reuse(device: &wgpu::Device, queue: &wgpu::Queue, slot: &mut Option<Batch>, label: &str, bytes: &[u8], stride: usize) {
+    if stride == 0 || bytes.len() < stride {
+        if let Some(b) = slot.as_mut() {
+            b.count = 0;
+        }
+        return;
+    }
+    let count = u32::try_from(bytes.len() / stride).unwrap_or(0);
+    if let Some(b) = slot.as_mut()
+        && b.capacity >= bytes.len()
+    {
+        queue.write_buffer(&b.buffer, 0, bytes);
+        b.count = count;
+        return;
+    }
+    // Round up to power of two (aligned to 4 bytes) to absorb incremental edits without thrashing.
+    let min_cap = bytes.len().next_multiple_of(4);
+    let capacity = min_cap.checked_next_power_of_two().unwrap_or(min_cap).max(4096);
+    let buffer = device.create_buffer(&wgpu::BufferDescriptor {
+        label: Some(label),
+        size: capacity as u64,
+        usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST,
+        mapped_at_creation: false,
+    });
+    queue.write_buffer(&buffer, 0, bytes);
+    *slot = Some(Batch { buffer, count, capacity });
 }
 
-fn upload_with(device: &wgpu::Device, label: &str, bytes: &[u8], stride: usize, usage: wgpu::BufferUsages) -> Option<Batch> {
-    if bytes.len() < stride {
-        return None;
+fn upload_quad(device: &wgpu::Device, queue: &wgpu::Queue, bytes: &[u8]) -> Batch {
+    let buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+        label: Some("sc_image_quad"),
+        contents: bytes,
+        usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST,
+    });
+    let _ = queue;
+    Batch { buffer, count: u32::try_from(bytes.len() / IMG_SIZE).unwrap_or(0), capacity: bytes.len() }
+}
+
+/// Sort triangles (3 vertices of `TRI_SIZE` bytes each, position first) far to near along
+/// the view direction `back` (toward the eye) using caller-supplied scratch buffers so camera
+/// orbiting allocates nothing after warmup.
+fn sort_back_to_front_into(bytes: &[u8], back: [f32; 3], scratch: &mut Vec<(f32, usize)>, out: &mut Vec<u8>) {
+    let tri = TRI_SIZE * 3;
+    let n = bytes.len() / tri;
+    scratch.clear();
+    scratch.reserve(n.saturating_sub(scratch.capacity()));
+    for i in 0..n {
+        let base = i * tri;
+        let Some(t) = bytes.get(base..base + tri) else { break };
+        let f = |o: usize| t.get(o..o + 4).and_then(|b| b.try_into().ok()).map_or(0.0, f32::from_le_bytes);
+        let depth = (0..3).map(|v| (0..3).map(|k| f(v * TRI_SIZE + k * 4) * back[k]).sum::<f32>()).sum::<f32>();
+        scratch.push((depth, base));
     }
-    Some(Batch {
-        buffer: device.create_buffer_init(&wgpu::util::BufferInitDescriptor { label: Some(label), contents: bytes, usage }),
-        count: u32::try_from(bytes.len() / stride).unwrap_or(0),
-    })
+    scratch.sort_unstable_by(|a, b| a.0.total_cmp(&b.0));
+    out.clear();
+    out.reserve((n * tri).saturating_sub(out.capacity()));
+    for &(_, base) in scratch.iter() {
+        if let Some(t) = bytes.get(base..base + tri) {
+            out.extend_from_slice(t);
+        }
+    }
 }
 
 /// Triangles (3 vertices of `TRI_SIZE` bytes each, position first) ordered far to near along
 /// the view direction `back` (toward the eye), so blended glass draws back to front.
 pub fn sort_back_to_front(bytes: &[u8], back: [f32; 3]) -> Vec<u8> {
-    let tri = TRI_SIZE * 3;
-    let depth = |t: &[u8]| -> f32 {
-        let f = |o: usize| t.get(o..o + 4).and_then(|b| b.try_into().ok()).map_or(0.0, f32::from_le_bytes);
-        (0..3).map(|v| (0..3).map(|k| f(v * TRI_SIZE + k * 4) * back[k]).sum::<f32>()).sum::<f32>()
-    };
-    let mut tris: Vec<(f32, &[u8])> = bytes.chunks_exact(tri).map(|t| (depth(t), t)).collect();
-    tris.sort_by(|a, b| a.0.total_cmp(&b.0));
-    tris.into_iter().flat_map(|(_, t)| t.iter().copied()).collect()
+    let mut scratch = Vec::new();
+    let mut out = Vec::new();
+    sort_back_to_front_into(bytes, back, &mut scratch, &mut out);
+    out
 }
 
 impl Batches {
     /// Re-sort the glass for a new view direction (when it turned more than about 2 degrees).
     fn sort_glass(&mut self, queue: &wgpu::Queue, back: [f32; 3]) {
         let (Some(g), false) = (&self.glass, self.glass_cpu.is_empty()) else { return };
+        if g.count == 0 {
+            return;
+        }
         let turned = self.glass_sorted_for.is_none_or(|s| s[0] * back[0] + s[1] * back[1] + s[2] * back[2] < 0.9994);
         if turned {
-            queue.write_buffer(&g.buffer, 0, &sort_back_to_front(&self.glass_cpu, back));
+            sort_back_to_front_into(&self.glass_cpu, back, &mut self.sort_scratch, &mut self.sorted_glass);
+            if g.capacity >= self.sorted_glass.len() && !self.sorted_glass.is_empty() {
+                queue.write_buffer(&g.buffer, 0, &self.sorted_glass);
+            }
             self.glass_sorted_for = Some(back);
         }
     }
@@ -910,21 +982,22 @@ impl egui_wgpu::CallbackTrait for ViewportCallback {
         resources: &mut egui_wgpu::CallbackResources,
     ) -> Vec<wgpu::CommandBuffer> {
         let Some(res) = resources.get_mut::<Resources>() else { return Vec::new() };
-        res.model.take(device, self.key, &self.slot);
-        res.sketch.take(device, self.sketch_key, &self.sketch_slot);
-        res.highlight.take(device, self.hl_key, &self.hl_slot);
-        res.preview.take(device, self.pv_key, &self.pv_slot);
+        res.model.take(device, queue, self.key, &self.slot);
+        res.sketch.take(device, queue, self.sketch_key, &self.sketch_slot);
+        res.highlight.take(device, queue, self.hl_key, &self.hl_slot);
+        res.preview.take(device, queue, self.pv_key, &self.pv_slot);
         res.model.sort_glass(queue, self.back);
-        queue.write_buffer(&res.uniform, 0, &uniform_bytes(self, self.size_px[0], self.size_px[1], res.linear_out));
+        let u = uniform_array(self, self.size_px[0], self.size_px[1], res.linear_out);
+        queue.write_buffer(&res.uniform, 0, &u);
         if let Some(a) = &self.access
             && a.version != res.access_version
         {
             res.access_bind = access_texture(device, Some(queue), &res.access_bgl, a.size, &a.depth);
             res.access_version = a.version;
         }
-        // Images: upload new or changed textures, drop removed ones, rebuild the quads.
+        // Images: upload new or changed textures, drop removed ones, and cache quad buffers.
         res.textures.retain(|id, _| self.images.iter().any(|i| i.id == *id));
-        res.quads.clear();
+        res.quads.retain(|id, _| self.images.iter().any(|i| i.id == *id));
         for img in &self.images {
             let [w, h] = img.size;
             if w == 0 || h == 0 || img.rgba.len() != (w as usize) * (h as usize) * 4 {
@@ -959,16 +1032,27 @@ impl egui_wgpu::CallbackTrait for ViewportCallback {
                 });
                 res.textures.insert(img.id, (img.version, bind));
             }
-            let c = img.corners;
-            let uv = [[0.0_f32, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]];
-            let mut bytes = Vec::with_capacity(6 * IMG_SIZE);
-            for k in [0, 1, 2, 0, 2, 3] {
-                for v in c[k].iter().chain(&uv[k]).chain(std::iter::once(&img.opacity)) {
-                    bytes.extend_from_slice(&v.to_le_bytes());
+            let same_quad = res.quads.get(&img.id).is_some_and(|q| q.corners == img.corners && (q.opacity - img.opacity).abs() < 1e-6);
+            if !same_quad {
+                let c = img.corners;
+                let uv = [[0.0_f32, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]];
+                let mut bytes = [0u8; 6 * IMG_SIZE];
+                let mut off = 0usize;
+                for k in [0, 1, 2, 0, 2, 3] {
+                    for v in c[k].iter().chain(&uv[k]).chain(std::iter::once(&img.opacity)) {
+                        bytes[off..off + 4].copy_from_slice(&v.to_le_bytes());
+                        off += 4;
+                    }
                 }
-            }
-            if let Some(b) = upload(device, "sc_image_quad", &bytes, IMG_SIZE) {
-                res.quads.push((img.id, b));
+                if let Some(q) = res.quads.get_mut(&img.id)
+                    && q.batch.capacity >= bytes.len()
+                {
+                    queue.write_buffer(&q.batch.buffer, 0, &bytes);
+                    q.corners = img.corners;
+                    q.opacity = img.opacity;
+                } else {
+                    res.quads.insert(img.id, CachedQuad { corners: img.corners, opacity: img.opacity, batch: upload_quad(device, queue, &bytes) });
+                }
             }
         }
         Vec::new()
@@ -983,14 +1067,18 @@ impl egui_wgpu::CallbackTrait for ViewportCallback {
         pass.set_viewport(vp.left_px as f32, vp.top_px as f32, vp.width_px as f32, vp.height_px as f32, 0.0, 1.0);
         pass.set_bind_group(0, &res.bind, &[]);
         let tris = |pass: &mut wgpu::RenderPass<'static>, p: &wgpu::RenderPipeline, b: &Option<Batch>| {
-            if let Some(b) = b {
+            if let Some(b) = b
+                && b.count > 0
+            {
                 pass.set_pipeline(p);
                 pass.set_vertex_buffer(0, b.buffer.slice(..));
                 pass.draw(0..b.count, 0..1);
             }
         };
         let lines = |pass: &mut wgpu::RenderPass<'static>, p: &wgpu::RenderPipeline, b: &Option<Batch>| {
-            if let Some(b) = b {
+            if let Some(b) = b
+                && b.count > 0
+            {
                 pass.set_pipeline(p);
                 pass.set_vertex_buffer(0, b.buffer.slice(..));
                 pass.draw(0..6, 0..b.count);
@@ -1022,11 +1110,13 @@ impl egui_wgpu::CallbackTrait for ViewportCallback {
         lines(pass, &res.line, &pv.lines);
         lines(pass, &res.line, &h.lines);
         for (id, q) in &res.quads {
-            if let Some((_, bind)) = res.textures.get(id) {
+            if let Some((_, bind)) = res.textures.get(id)
+                && q.batch.count > 0
+            {
                 pass.set_pipeline(&res.image);
                 pass.set_bind_group(1, bind, &[]);
-                pass.set_vertex_buffer(0, q.buffer.slice(..));
-                pass.draw(0..q.count, 0..1);
+                pass.set_vertex_buffer(0, q.batch.buffer.slice(..));
+                pass.draw(0..q.batch.count, 0..1);
             }
         }
         tris(pass, &res.ghost, &pv.ghost);
@@ -1042,23 +1132,62 @@ impl egui_wgpu::CallbackTrait for ViewportCallback {
     }
 }
 
-/// Uniform bytes for a frame.
-pub fn uniform_bytes(cb: &ViewportCallback, w: f32, h: f32, linear: bool) -> Vec<u8> {
-    let mut v: Vec<f32> = cb.view_proj.iter().flatten().copied().collect();
-    v.extend([cb.back[0], cb.back[1], cb.back[2], if linear { 1.0 } else { 0.0 }]);
-    v.extend([w.max(1.0), h.max(1.0), 2e-4, if cb.outline { 1.0 } else { 0.0 }]);
-    v.extend(cb.clip);
-    v.extend(cb.cap);
-    v.extend(cb.analysis);
+/// Zero-allocation stack-encoded uniform bytes for a frame.
+pub fn uniform_array(cb: &ViewportCallback, w: f32, h: f32, linear: bool) -> [u8; UNIFORM_SIZE as usize] {
+    let mut out = [0u8; UNIFORM_SIZE as usize];
+    let mut off = 0usize;
+    let mut push = |x: f32| {
+        if off + 4 <= out.len() {
+            out[off..off + 4].copy_from_slice(&x.to_le_bytes());
+            off += 4;
+        }
+    };
+    for col in &cb.view_proj {
+        for &x in col {
+            push(x);
+        }
+    }
+    push(cb.back[0]);
+    push(cb.back[1]);
+    push(cb.back[2]);
+    push(if linear { 1.0 } else { 0.0 });
+    push(w.max(1.0));
+    push(h.max(1.0));
+    push(2e-4);
+    push(if cb.outline { 1.0 } else { 0.0 });
+    for x in cb.clip {
+        push(x);
+    }
+    for x in cb.cap {
+        push(x);
+    }
+    for x in cb.analysis {
+        push(x);
+    }
     match &cb.access {
         Some(a) => {
-            v.extend(a.u);
-            v.extend(a.v);
+            for x in a.u {
+                push(x);
+            }
+            for x in a.v {
+                push(x);
+            }
         }
-        None => v.extend([0.0; 8]),
+        None => {
+            for _ in 0..8 {
+                push(0.0);
+            }
+        }
     }
-    v.extend(cb.eye);
-    v.iter().flat_map(|x| x.to_le_bytes()).collect()
+    for x in cb.eye {
+        push(x);
+    }
+    out
+}
+
+/// Uniform bytes for a frame.
+pub fn uniform_bytes(cb: &ViewportCallback, w: f32, h: f32, linear: bool) -> Vec<u8> {
+    uniform_array(cb, w, h, linear).to_vec()
 }
 
 #[cfg(test)]
@@ -1170,5 +1299,46 @@ mod glass_tests {
         // Seen from below, the order flips.
         let sorted = sort_back_to_front(&sc.glass, [0.0, 0.0, -1.0]);
         assert_eq!(f32::from_le_bytes(sorted[8..12].try_into().unwrap()), 5.0);
+        // Empty and truncated inputs never panic.
+        assert!(sort_back_to_front(&[], [0.0, 0.0, 1.0]).is_empty());
+        assert!(sort_back_to_front(&[1, 2, 3], [0.0, 0.0, 1.0]).is_empty());
+    }
+
+    #[test]
+    fn uniform_array_packs_exact_size_and_offsets() {
+        let slot: SceneSlot = Arc::new(Mutex::new(None));
+        let cb = ViewportCallback {
+            key: 0,
+            slot: slot.clone(),
+            sketch_key: 0,
+            sketch_slot: slot.clone(),
+            hl_key: 0,
+            hl_slot: slot.clone(),
+            pv_key: 0,
+            pv_slot: slot,
+            view_proj: [[1.0, 0.0, 0.0, 0.0], [0.0, 2.0, 0.0, 0.0], [0.0, 0.0, 3.0, 0.0], [0.0, 0.0, 0.0, 4.0]],
+            back: [0.0, 0.0, 1.0],
+            size_px: [1280.0, 720.0],
+            clip: [0.0, 0.0, 0.0, 0.0],
+            cap: [0.8, 0.4, 0.2, 1.0],
+            images: Vec::new(),
+            analysis: [0.0; 8],
+            access: None,
+            outline: true,
+            eye: [10.0, 20.0, 30.0, 1.0],
+        };
+        let arr = uniform_array(&cb, 1280.0, 720.0, true);
+        assert_eq!(arr.len(), UNIFORM_SIZE as usize);
+        let f = |i: usize| f32::from_le_bytes(arr[i * 4..i * 4 + 4].try_into().unwrap());
+        assert_eq!(f(0), 1.0);
+        assert_eq!(f(5), 2.0);
+        assert_eq!(f(15), 4.0);
+        assert_eq!(f(19), 1.0); // linear = true
+        assert_eq!(f(20), 1280.0);
+        assert_eq!(f(21), 720.0);
+        assert_eq!(f(23), 1.0); // outline = true
+        assert_eq!(f(48), 10.0);
+        assert_eq!(f(51), 1.0); // perspective
+        assert_eq!(uniform_bytes(&cb, 1280.0, 720.0, true), arr.to_vec());
     }
 }

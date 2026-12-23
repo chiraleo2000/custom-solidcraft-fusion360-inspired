@@ -32,6 +32,9 @@ That is the workspace tour, not a separate frame for every one of the 479 comman
 
 Build it yourself. There is no store listing for Custom SolidCraft.
 
+- **[Illustrated User Manual](docs/book/src/guide/user-manual.md)** — workspace tour with annotated screenshots, 12 built-in samples, Static Stress & Strength calculator, and GPU acceleration tips.
+- **[Step-by-step Model Tutorials](docs/book/src/guide/model-tutorials.md)** — build the 8:1 6-gear gearbox, air duct fan, Arduino UNO + shield, tied arch bridge, bicycle, and 3-DOF robot arm.
+
 ```sh
 cargo run --release -p solidcraft -- --sample
 ```

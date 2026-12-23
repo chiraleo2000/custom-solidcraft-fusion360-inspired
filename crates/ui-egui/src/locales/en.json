@@ -522,6 +522,12 @@
   "guides.search.title": "Find any command",
   "guides.search.blurb": "The S toolbox searches labels and synonyms without hunting the ribbon.",
   "guides.search.steps": "Press S anywhere in the design workspace\nType a name or synonym (fillet, flange, extrude…)\nEnter runs the highlighted command",
+  "guides.manual.title": "User manual & static stress",
+  "guides.manual.blurb": "Check beam bending, axial load, torsion, Von Mises stress, deflection, and Factor of Safety.",
+  "guides.manual.steps": "Open SOLID › INSPECT › Static Stress\nPick a body, material, support (Cantilever or Simply Supported), and loads\nClick Calculate to inspect stress (MPa), deflection (mm), FoS, and Pass/Caution/Fail",
+  "guides.tutorials.title": "Interactive showcase models",
+  "guides.tutorials.blurb": "Step-by-step builds for the 8:1 gearbox, duct fan, Arduino UNO, tied arch bridge, bicycle, and robot arm.",
+  "guides.tutorials.steps": "Open any showcase card from the Home › Samples gallery\nUse ASSEMBLE › Animate or drive joints to inspect live motion\nOpen the docs link below for full parametric build steps",
   "component.status.sketch_in_component": "The new component is active. Choose a plane to sketch on it",
   "ui.component_and_sketch": "Component and Sketch"
 }

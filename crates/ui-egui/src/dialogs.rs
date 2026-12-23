@@ -178,6 +178,16 @@ pub enum Kind {
         result: Option<Value>,
         of: Vec<Sel>,
     },
+    /// Mechanical engineering static stress & strength calculator (`sim.static`).
+    StaticStress {
+        material: usize,
+        support: usize,
+        force: String,
+        axial_force: String,
+        torque: String,
+        result: Option<Value>,
+        error: Option<String>,
+    },
     /// Move bodies by a distance along X, Y and Z.
     /// Move/Copy (see `dialogs_move`): the move type, X/Y/Z distances (Point to Position: the
     /// target), X/Y/Z angles (Free Move) and the angle (Rotate).
@@ -423,6 +433,18 @@ impl Dialog {
             "inspect.measure" => {
                 Dialog::new(Kind::Measure { result: None, of: Vec::new() }, vec![SelInput::new("Items", FACES | EDGES | selection::VERTICES, true)])
             }
+            "sim.static" => Dialog::new(
+                Kind::StaticStress {
+                    material: 1, // Steel
+                    support: 0,  // Cantilever
+                    force: "500".into(),
+                    axial_force: "0".into(),
+                    torque: "0".into(),
+                    result: None,
+                    error: None,
+                },
+                vec![SelInput::new("Body", BODIES, false)],
+            ),
             "solid.pattern.rectangular" => Dialog::new(
                 Kind::PatternRect { count: "3".into(), spacing: "20 mm".into(), count2: "1".into(), spacing2: "20 mm".into() },
                 vec![
@@ -546,6 +568,14 @@ impl Dialog {
             && inp.items.is_empty()
         {
             inp.items = default_profiles(s);
+        }
+        // Static Stress: pre-select the first body if none was picked before opening.
+        if matches!(d.kind, Kind::StaticStress { .. })
+            && let Some(inp) = d.inputs.first_mut()
+            && inp.items.is_empty()
+            && let Some(first) = s.world_state().bodies.first()
+        {
+            inp.items.push(Sel::Body { name: first.name.clone() });
         }
         d.command_id = Some(id.to_string());
         d.advance();
@@ -848,6 +878,7 @@ fn title(k: &Kind) -> &'static str {
         Kind::Draft { .. } => "DRAFT",
         Kind::Mirror => "MIRROR",
         Kind::Measure { .. } => "MEASURE",
+        Kind::StaticStress { .. } => "STATIC STRESS",
         Kind::Material { .. } => "PHYSICAL MATERIAL",
         Kind::OffsetPlane { .. } => "OFFSET PLANE",
         Kind::PathPlane { .. } => "PLANE ALONG PATH",
@@ -1348,7 +1379,8 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context) {
     // horizontally scrolling table cannot push a wide dialog two pixels past its limit.
     let horizontal_frame = frame.inner_margin.leftf() + frame.inner_margin.rightf() + 2.0 * frame.stroke.width;
     // OK is offered once the inputs make a feature.
-    let has_ok = !matches!(d.kind, Kind::Sketch | Kind::Params { .. } | Kind::Measure { .. });
+    let has_ok = !matches!(d.kind, Kind::Sketch | Kind::Params { .. } | Kind::Measure { .. } | Kind::StaticStress { .. });
+    let mut calc_stress = false;
     let valid = !has_ok || !d.previews() || (apply_commands(app, &d).is_ok() && app.preview.error.is_none());
     let width = if wide { crate::frame::Width::Wide } else { crate::frame::Width::Normal };
     let wkey = egui::Id::new(("sc_dialog_w", wide));
@@ -1765,6 +1797,84 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context) {
                         ui.end_row();
                     }
                     Kind::Measure { result, .. } => measure_rows(app, ui, result.as_ref()),
+                    Kind::StaticStress { material, support, force, axial_force, torque, result, error } => {
+                        if result.is_none() && error.is_none() && !app.session.world_state().bodies.is_empty() {
+                            calc_stress = true;
+                        }
+                        let mat_names: Vec<&str> = solidcraft_engine::doc::MATERIALS.iter().map(|(n, _)| *n).collect();
+                        row_label(ui, "Material");
+                        combo(ui, "ss_mat", &mat_names, material);
+                        ui.end_row();
+                        let mat_name = mat_names.get(*material).copied().unwrap_or("Steel");
+                        let props = solidcraft_engine::doc::material_props(mat_name);
+                        row_label(ui, "Properties");
+                        ui.label(
+                            RichText::new(format!("E {:.0} GPa · σy {:.0} MPa", props.youngs_modulus_mpa / 1000.0, props.yield_mpa))
+                                .size(11.0)
+                                .color(t.text_dim),
+                        );
+                        ui.end_row();
+                        row_label(ui, "Support");
+                        combo(ui, "ss_sup", &["Cantilever", "Simply Supported"], support);
+                        ui.end_row();
+                        for (lbl, buf) in [("Force (N)", force), ("Axial (N)", axial_force), ("Torque (N·mm)", torque)] {
+                            row_label(ui, lbl);
+                            enter |= field(ui, buf);
+                            ui.end_row();
+                        }
+                        row_label(ui, "");
+                        let btn = egui::Button::new(RichText::new("Calculate").color(Color32::WHITE)).fill(t.accent);
+                        if ui.add(btn).clicked() {
+                            calc_stress = true;
+                        }
+                        ui.end_row();
+                        if let Some(err) = error.as_deref() {
+                            row_label(ui, "Error");
+                            ui.label(RichText::new(err).color(Color32::from_rgb(220, 75, 65)).size(11.5));
+                            ui.end_row();
+                        }
+                        if let Some(r) = result.as_ref() {
+                            let status = r["status"].as_str().unwrap_or("pass");
+                            let (badge, badge_col) = match status {
+                                "fail" => ("FAIL", Color32::from_rgb(220, 65, 55)),
+                                "caution" => ("CAUTION", Color32::from_rgb(225, 160, 35)),
+                                _ => ("PASS", Color32::from_rgb(45, 165, 85)),
+                            };
+                            let fos = r["safety_factor"].as_f64().unwrap_or(0.0);
+                            row_label(ui, "Status");
+                            ui.horizontal(|ui| {
+                                ui.label(RichText::new(format!(" {badge} ")).strong().color(Color32::WHITE).background_color(badge_col));
+                                ui.label(RichText::new(format!("FoS {fos:.2}×")).strong());
+                            });
+                            ui.end_row();
+                            let vm = r["von_mises_max_mpa"].as_f64().unwrap_or(0.0);
+                            let sy = r["yield_mpa"].as_f64().unwrap_or(0.0);
+                            row_label(ui, "Von Mises");
+                            ui.label(RichText::new(format!("{vm:.1} / {sy:.0} MPa")).strong());
+                            ui.end_row();
+                            let sb = r["bending_stress_mpa"].as_f64().unwrap_or(0.0);
+                            let sa = r["axial_stress_mpa"].as_f64().unwrap_or(0.0);
+                            let tau = r["torsional_stress_mpa"].as_f64().unwrap_or(0.0);
+                            row_label(ui, "Bending");
+                            ui.label(format!("{sb:.1} MPa"));
+                            ui.end_row();
+                            row_label(ui, "Axial / Shear");
+                            ui.label(format!("{sa:.1} / {tau:.1} MPa"));
+                            ui.end_row();
+                            let defl = r["displacement_max"].as_f64().unwrap_or(0.0).max(r["tip_mm"].as_f64().unwrap_or(0.0).abs());
+                            row_label(ui, "Max Deflection");
+                            ui.label(format!("{defl:.4} mm"));
+                            ui.end_row();
+                            if let Some(sec) = r.get("section") {
+                                let l = sec["length_mm"].as_f64().unwrap_or(0.0);
+                                let w = sec["width_mm"].as_f64().unwrap_or(0.0);
+                                let h = sec["height_mm"].as_f64().unwrap_or(0.0);
+                                row_label(ui, "Section");
+                                ui.label(RichText::new(format!("{l:.1} × {w:.1} × {h:.1} mm")).size(11.0).color(t.text_dim));
+                                ui.end_row();
+                            }
+                        }
+                    }
                     Kind::OffsetPlane { offset } => {
                         row_label(ui, "Distance");
                         enter |= field(ui, offset);
@@ -2110,7 +2220,8 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context) {
             }
             // Stable ids so the footer stays Cancel→OK (or Close/Delete) in every locale.
             let confirm_id = if matches!(d.kind, Kind::ConfirmDelete { .. }) { "ui.delete" } else { "ui.heading_ok" };
-            let dismiss_id = if matches!(d.kind, Kind::Params { .. } | Kind::Measure { .. }) { "ui.close" } else { "ui.cancel" };
+            let dismiss_id =
+                if matches!(d.kind, Kind::Params { .. } | Kind::Measure { .. } | Kind::StaticStress { .. }) { "ui.close" } else { "ui.cancel" };
             let label = crate::i18n::tr(confirm_id);
             let close = crate::i18n::tr(dismiss_id);
             let handle_label = if matches!(d.kind, Kind::ConfirmDelete { .. }) { "Delete" } else { "OK" };
@@ -2146,8 +2257,12 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context) {
     let nothing_focused = ctx.memory(|m| m.focused().is_none());
     let canvas_enter = enter_free && ctx.memory(|m| m.had_focus_last_frame(egui::Id::new("sc_canvas_value")));
     // Tables (configurations, a study's keys) take Enter for their cells.
-    let enter_applies = !matches!(d.kind, Kind::Sketch | Kind::Params { .. } | Kind::Measure { .. } | Kind::ConfirmDelete { .. })
-        && !matches!(&d.kind, Kind::Motion(k) if k.wide());
+    let enter_applies =
+        !matches!(d.kind, Kind::Sketch | Kind::Params { .. } | Kind::Measure { .. } | Kind::StaticStress { .. } | Kind::ConfirmDelete { .. })
+            && !matches!(&d.kind, Kind::Motion(k) if k.wide());
+    if matches!(d.kind, Kind::StaticStress { .. }) && enter {
+        calc_stress = true;
+    }
     let report_active = app.issue_report.draft.is_some();
     if !report_active && enter_applies && (enter || canvas_enter || (enter_free && nothing_focused)) {
         ok = true;
@@ -2177,6 +2292,58 @@ pub fn show(app: &mut SolveApp, ctx: &egui::Context) {
     }
     if !keep || cancel {
         crate::dialogs_motion::closed(app, &mut d, applied);
+    }
+    // Run Static Stress & Strength calculation without closing the dialog.
+    if calc_stress && let Kind::StaticStress { material, support, force, axial_force, torque, result, error } = &mut d.kind {
+        let body = d
+            .inputs
+            .first()
+            .and_then(|inp| inp.items.iter().find_map(|s| if let Sel::Body { name } = s { Some(name.clone()) } else { None }))
+            .or_else(|| app.session.world_state().bodies.first().map(|b| b.name.clone()));
+        let mat_name = solidcraft_engine::doc::MATERIALS.get(*material).map(|(n, _)| *n).unwrap_or("Steel");
+        let sup_name = if *support == 1 { "simply_supported" } else { "cantilever" };
+        let parse_f = |s: &str, def: f64| -> std::result::Result<f64, String> {
+            let t = s.trim();
+            if t.is_empty() {
+                return Ok(def);
+            }
+            let n = t.parse::<f64>().map_err(|_| format!("invalid number: {t}"))?;
+            if !n.is_finite() {
+                return Err(format!("number must be finite: {t}"));
+            }
+            Ok(n)
+        };
+        match (body, parse_f(force, 0.0), parse_f(axial_force, 0.0), parse_f(torque, 0.0)) {
+            (None, _, _, _) => {
+                *result = None;
+                *error = Some("Pick a body first.".into());
+            }
+            (Some(b), Ok(f), Ok(fa), Ok(t_val)) => {
+                let params = json!({
+                    "name": "Static Stress",
+                    "body": b,
+                    "material": mat_name,
+                    "support": sup_name,
+                    "force": f,
+                    "axial_force": fa,
+                    "torque": t_val,
+                });
+                match app.session.execute("sim.static", &params) {
+                    Ok(v) => {
+                        *result = Some(v);
+                        *error = None;
+                    }
+                    Err(e) => {
+                        *result = None;
+                        *error = Some(e.to_string());
+                    }
+                }
+            }
+            (_, Err(e), _, _) | (_, _, Err(e), _) | (_, _, _, Err(e)) => {
+                *result = None;
+                *error = Some(e);
+            }
+        }
     }
     // The edited text's outlines are new curves: the old selection would name stale ids.
     if applied && matches!(d.kind, Kind::Text(_)) {
@@ -3084,7 +3251,7 @@ fn dialog_commands(app: &SolveApp, d: &Dialog) -> Result<Vec<(String, Value)>, S
         Kind::EditParam { name, expr } => ("parameters.change", json!({"name": name, "expression": expr})),
         Kind::Rename { feature, name } => ("timeline.rename", json!({"feature": feature, "name": name})),
         Kind::ConfirmDelete { feature, .. } => ("timeline.delete", json!({ "features": [feature.to_string()] })),
-        Kind::Sketch | Kind::Params { .. } | Kind::Measure { .. } => return Ok(Vec::new()),
+        Kind::Sketch | Kind::Params { .. } | Kind::Measure { .. } | Kind::StaticStress { .. } => return Ok(Vec::new()),
         Kind::Assembly(k) => return crate::dialogs_assembly::commands(app, k, &d.inputs),
         Kind::Sheet(k) => return crate::dialogs_sheet::commands(app, k, &d.inputs, &d.extra),
         Kind::Surface(k) => return crate::dialogs_surface::commands(app, k, &d.inputs, &d.extra),

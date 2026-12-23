@@ -5,6 +5,7 @@
 # User guide
 
 - [Getting started](guide/getting-started.md)
+- [Illustrated user manual](guide/user-manual.md)
 - [Learn in the app](guide/learning.md)
 - [Step-by-step model tutorials](guide/model-tutorials.md)
 - [A tour of the window](guide/ui-tour.md)

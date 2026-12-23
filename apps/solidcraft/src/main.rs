@@ -258,6 +258,15 @@ fn main() -> eframe::Result {
         depth_buffer: DEPTH_BITS,
         stencil_buffer: STENCIL_BITS,
         multisampling: samples,
+        // Keep the GPU pipeline fed (2 frames in flight) for smooth 3D orbit/pan with less CPU stall.
+        wgpu_options: eframe::egui_wgpu::WgpuConfiguration {
+            surface: eframe::egui_wgpu::SurfaceConfig::HIGH_THROUGHPUT,
+            wgpu_setup: eframe::egui_wgpu::WgpuSetup::CreateNew(eframe::egui_wgpu::WgpuSetupCreateNew {
+                power_preference: eframe::wgpu::PowerPreference::from_env().unwrap_or(eframe::wgpu::PowerPreference::HighPerformance),
+                ..eframe::egui_wgpu::WgpuSetupCreateNew::without_display_handle()
+            }),
+            ..Default::default()
+        },
         // Kept with the other settings, not in a folder named after the app id.
         persistence_path: settings_dir().map(|d| d.join("app.ron")),
         ..Default::default()
@@ -288,11 +297,18 @@ fn main() -> eframe::Result {
                 app.load_prefs(&p);
             }
             if let Some(rs) = &cc.wgpu_render_state {
-                eprintln!("SolidCraft graphics: {:?}, MSAA {}x (requested {}x)", rs.adapter.get_info().backend, rs.msaa_samples, samples);
+                let info = rs.adapter.get_info();
+                if std::env::var("SOLIDCRAFT_GPU_INFO").ok().as_deref() == Some("1") {
+                    eprintln!(
+                        "SolidCraft GPU: {} ({:?}, {:?}), driver={}, MSAA={}x (requested {}x)",
+                        info.name, info.device_type, info.backend, info.driver, rs.msaa_samples, samples
+                    );
+                } else {
+                    eprintln!("SolidCraft graphics: {:?}, MSAA {}x (requested {}x)", info.backend, rs.msaa_samples, samples);
+                }
                 app.set_wgpu(rs, DEPTH_BITS, STENCIL_BITS, rs.msaa_samples);
                 // A saved anti-aliasing the device can't do: back to the default, with a notice.
                 solidcraft_ui_egui::prefs::check_msaa(&mut app, u32::from(samples));
-                let info = rs.adapter.get_info();
                 solidcraft_engine::crash::set_environment(&format!(
                     "Renderer: {:?} {} ({}), MSAA {}x",
                     info.backend, info.name, info.driver, rs.msaa_samples

@@ -48,7 +48,49 @@ pub fn samples() -> Vec<Sample> {
         Sample { name: "Plastic Enclosure", about: "Shelled box with a lip, screw bosses, a rest and a snap fit", script: enclosure },
         Sample { name: "Bolted Flange", about: "Hub and flange with a circular pattern driven by a parameter", script: flange },
         Sample { name: "Vent Plate", about: "Slots in a rectangular pattern: rows, columns and pitch are parameters", script: vents },
+        Sample { name: "8:1 6-Gear Gearbox", about: "3-stage compound spur gearbox in a thin box with live revolute joints", script: gearbox_8to1 },
+        Sample {
+            name: "Air Duct Axial Fan",
+            about: "Shrouded 6-blade axial duct fan with mounting flanges and spinning rotor",
+            script: air_duct_fan,
+        },
+        Sample {
+            name: "Arduino UNO + Shield",
+            about: "UNO R3 PCB with USB-B, barrel jack, DIP MCU, headers and removable shield",
+            script: arduino_uno,
+        },
+        Sample { name: "Tied Arch Bridge", about: "Twin parabolic steel arches, deck, 7 hangers and sliding test vehicle", script: tied_arch_bridge },
+        Sample { name: "Diamond-Frame Bicycle", about: "Diamond frame, steering fork, handlebars, drivetrain and rotating wheels", script: bicycle },
+        Sample { name: "3-DOF Robot Arm", about: "Base turret, shoulder/elbow links and 2-finger gripper with 3 revolute joints", script: robot_arm },
     ]
+}
+
+fn load_script(raw: &str) -> Value {
+    serde_json::from_str::<Value>(raw).unwrap_or_else(|_| json!({"commands": []}))
+}
+
+fn gearbox_8to1() -> Value {
+    load_script(include_str!("../../../examples/gearbox_8to1.json"))
+}
+
+fn air_duct_fan() -> Value {
+    load_script(include_str!("../../../examples/air_duct_fan.json"))
+}
+
+fn arduino_uno() -> Value {
+    load_script(include_str!("../../../examples/arduino_uno.json"))
+}
+
+fn tied_arch_bridge() -> Value {
+    load_script(include_str!("../../../examples/tied_arch_bridge.json"))
+}
+
+fn bicycle() -> Value {
+    load_script(include_str!("../../../examples/bicycle.json"))
+}
+
+fn robot_arm() -> Value {
+    load_script(include_str!("../../../examples/robot_arm.json"))
 }
 
 fn bracket() -> Value {

@@ -114,9 +114,12 @@ pub static COMMANDS: &[CommandSpec] = &[
     CommandSpec::new("sim.study", "Simulation Study", sim_study).params(
         "name?; kind?: static; body: name; material?; modulus?: N/mm^2; force?: N; constraints?: [{kind: fixed|pin, target: min_x|max_x|min_y|max_y|min_z|max_z}]; loads?: [{kind: force, magnitude, direction?: [x,y,z], target?}]. Changing inputs marks results stale",
     ),
-    CommandSpec::new("sim.static", "Static Stress", sim_static).params(
-        "body: name; force?: N (default 100); modulus?: N/mm^2 (default 200000, or the material); material?; constraints?/loads?; elements?: 1..4 for hex. AABB box + Z tip load uses solidcraft-beam-stiffness; other solids/axes use capped solidcraft-hex-grid. Reports min/max. The solid is unchanged",
-    ),
+    CommandSpec::new("sim.static", "Static Stress", sim_static)
+        .at("SOLID", "INSPECT")
+        .icon("sim_static")
+        .params(
+            "body: name; material?; support?: cantilever|simply_supported; force?: N (default 100); axial_force?: N; torque?: N*mm; modulus?: N/mm^2; yield_strength?: MPa; constraints?/loads?; elements?: 1..4 for hex. Reports stress, Von Mises, deflection, FoS, and pass/caution/fail status. The solid is unchanged",
+        ),
     CommandSpec::new("sim.solve", "Solve Study", sim_solve).params(
         "name?: study; elements?: 1..32 (beam) or 1..4 (hex). Static only. Modal/thermal/… kinds, a free body, or a study over the size cap are refused. The solid is unchanged",
     ),
@@ -1233,7 +1236,118 @@ fn apply_field(study: &mut Study, field: &StaticField) {
     study.stress_max = Some(field.stress_max);
 }
 
-fn static_json(name: &str, field: &StaticField) -> Value {
+#[derive(Clone, Copy)]
+struct SectionMetrics {
+    length_mm: f64,
+    width_mm: f64,
+    height_mm: f64,
+    area_mm2: f64,
+    inertia_mm4: f64,
+    section_modulus_mm3: f64,
+}
+
+fn section_metrics(s: &Session, cmd: &str, body: &str) -> Result<SectionMetrics> {
+    let (length_mm, width_mm, height_mm) = match box_section(s, cmd, body)? {
+        Some(dims) => dims,
+        None => {
+            let solid = s.model.state().body(body).ok_or_else(|| bad(cmd, format!("no body `{body}`")))?.body.clone();
+            let measured = solidcraft_kernel::measure(&solid).map_err(|e| bad(cmd, e.to_string()))?;
+            let size = measured.bbox.size();
+            if !(size.x.is_finite() && size.y.is_finite() && size.z.is_finite() && size.x > 1e-6 && size.y > 1e-6 && size.z > 1e-6) {
+                return Err(bad(cmd, "the beam and the load must be finite"));
+            }
+            (size.x, size.y, size.z)
+        }
+    };
+    let area_mm2 = width_mm * height_mm;
+    let inertia_mm4 = width_mm * height_mm.powi(3) / 12.0;
+    let section_modulus_mm3 = width_mm * height_mm.powi(2) / 6.0;
+    Ok(SectionMetrics { length_mm, width_mm, height_mm, area_mm2, inertia_mm4, section_modulus_mm3 })
+}
+
+fn optional_finite(cmd: &str, p: &Value, key: &str, default: f64) -> Result<f64> {
+    match p.get(key) {
+        None => Ok(default),
+        Some(value) => {
+            let n = value.as_f64().ok_or_else(|| bad(cmd, format!("`{key}` must be a number")))?;
+            finite(cmd, n, key)
+        }
+    }
+}
+
+fn support_of(cmd: &str, p: &Value) -> Result<&'static str> {
+    match p.get("support") {
+        None | Some(Value::Null) => Ok("cantilever"),
+        Some(Value::String(s)) => match s.trim().to_ascii_lowercase().as_str() {
+            "cantilever" => Ok("cantilever"),
+            "simply_supported" | "simply-supported" | "3point" => Ok("simply_supported"),
+            other => Err(bad(cmd, format!("`support` must be cantilever or simply_supported, got `{other}`"))),
+        },
+        Some(_) => Err(bad(cmd, "`support` must be a string")),
+    }
+}
+
+fn solve_simply_supported(section: SectionMetrics, modulus: f64, force: f64, elements: usize) -> Result<StaticField> {
+    if !(modulus.is_finite() && modulus > 0.0 && section.inertia_mm4 > 1e-12 && section.length_mm > 1e-6) {
+        return Err(bad("sim.static", "the beam and the load must be finite"));
+    }
+    let l = section.length_mm;
+    let i = section.inertia_mm4;
+    let c = section.height_mm * 0.5;
+    // Euler-Bernoulli 3-point bending: midspan deflection and bending stress.
+    let delta = force * l.powi(3) / (48.0 * modulus * i);
+    let m_max = force.abs() * l / 4.0;
+    let peak = m_max * c / i;
+    let n = elements.clamp(4, fea::MAX_ELEMENTS);
+    let mut displacement = Vec::with_capacity(n + 1);
+    let mut stress = Vec::with_capacity(n + 1);
+    for k in 0..=n {
+        let t = k as f64 / n as f64;
+        // Parabolic shape peaking at midspan for visualization.
+        let s = 1.0 - (2.0 * t - 1.0).abs();
+        displacement.push(delta * s);
+        stress.push(peak * s);
+    }
+    Ok(StaticField {
+        method: "solidcraft-beam-simply-supported",
+        displacement_min: delta.min(0.0),
+        displacement_max: delta.max(0.0),
+        tip: delta,
+        stress_min: -peak,
+        stress_max: peak,
+        displacement,
+        stress,
+    })
+}
+
+fn rectangular_torsion_stress(torque: f64, width_mm: f64, height_mm: f64) -> f64 {
+    let t = torque.abs();
+    if t <= 1e-12 {
+        return 0.0;
+    }
+    let a = width_mm.max(height_mm);
+    let b = width_mm.min(height_mm);
+    if b <= 1e-9 || a <= 1e-9 {
+        return 0.0;
+    }
+    let r = a / b;
+    // Saint-Venant rectangular torsion coefficient alpha (accurate to < 1% for r >= 1).
+    let alpha = (1.0 / 3.0) * (1.0 - (0.630 / r) * (1.0 - 1.0 / (12.0 * r.powi(4))));
+    let denom = alpha * a * b * b;
+    if denom > 1e-12 { t / denom } else { 0.0 }
+}
+
+fn static_json_ext(
+    name: &str,
+    field: &StaticField,
+    section: Option<SectionMetrics>,
+    material: &str,
+    modulus: f64,
+    yield_override: Option<f64>,
+    axial_force: f64,
+    torque: f64,
+    support: &str,
+) -> Value {
     let peak = field.stress_max.abs().max(field.stress_min.abs());
     let colours: Vec<[u8; 3]> = field
         .stress
@@ -1243,7 +1357,22 @@ fn static_json(name: &str, field: &StaticField) -> Value {
             [colour.0, colour.1, colour.2]
         })
         .collect();
-    json!({
+    let mat_label = if material.is_empty() { "Default" } else { material };
+    let props = solidcraft_doc::material_props(mat_label);
+    let yield_mpa = yield_override.unwrap_or(props.yield_mpa);
+    let uts_mpa = props.uts_mpa.max(yield_mpa);
+    let axial_stress_mpa = section.map(|sec| if sec.area_mm2 > 1e-12 { axial_force / sec.area_mm2 } else { 0.0 }).unwrap_or(0.0);
+    let torsional_stress_mpa = section.map(|sec| rectangular_torsion_stress(torque, sec.width_mm, sec.height_mm)).unwrap_or(0.0);
+    let von_mises_max_mpa = ((peak + axial_stress_mpa.abs()).powi(2) + 3.0 * torsional_stress_mpa.powi(2)).sqrt();
+    let safety_factor = if von_mises_max_mpa > 1e-9 { (yield_mpa / von_mises_max_mpa).min(999.0) } else { 999.0 };
+    let status = if safety_factor >= 2.0 {
+        "pass"
+    } else if safety_factor >= 1.0 {
+        "caution"
+    } else {
+        "fail"
+    };
+    let mut out = json!({
         "study": name,
         "tip_mm": field.tip,
         "value": field.tip,
@@ -1255,7 +1384,32 @@ fn static_json(name: &str, field: &StaticField) -> Value {
         "stress_unit": "N/mm^2",
         "method": field.method,
         "colours": colours,
-    })
+        "material": mat_label,
+        "youngs_modulus_mpa": modulus,
+        "yield_mpa": yield_mpa,
+        "uts_mpa": uts_mpa,
+        "support": support,
+        "bending_stress_mpa": peak,
+        "axial_stress_mpa": axial_stress_mpa,
+        "torsional_stress_mpa": torsional_stress_mpa,
+        "von_mises_max_mpa": von_mises_max_mpa,
+        "safety_factor": safety_factor,
+        "status": status,
+    });
+    if let (Some(sec), Some(obj)) = (section, out.as_object_mut()) {
+        obj.insert(
+            "section".into(),
+            json!({
+                "length_mm": sec.length_mm,
+                "width_mm": sec.width_mm,
+                "height_mm": sec.height_mm,
+                "area_mm2": sec.area_mm2,
+                "inertia_mm4": sec.inertia_mm4,
+                "section_modulus_mm3": sec.section_modulus_mm3,
+            }),
+        );
+    }
+    out
 }
 
 fn store_study(s: &mut Session, p: &Value, explicit: Option<&str>, create_kind: &str) -> Result<Value> {
@@ -1415,27 +1569,61 @@ fn sim_static(s: &mut Session, p: &Value) -> Result<Value> {
     let material = material_of(cmd, p)?.unwrap_or_default();
     let modulus = modulus_of(cmd, p, &material)?;
     let force = force_of(cmd, p)?.unwrap_or(100.0);
-    let constraints = constraints_of(cmd, p)?.unwrap_or_else(|| vec![default_clamp()]);
+    let axial_force = optional_finite(cmd, p, "axial_force", 0.0)?;
+    let torque = optional_finite(cmd, p, "torque", 0.0)?;
+    let yield_override = match p.get("yield_strength") {
+        None => None,
+        Some(value) => {
+            let y = value.as_f64().ok_or_else(|| bad(cmd, "`yield_strength` must be a number"))?;
+            let y = finite(cmd, y, "yield_strength")?;
+            if y <= 0.0 {
+                return Err(bad(cmd, "`yield_strength` must be positive"));
+            }
+            Some(y)
+        }
+    };
+    let support = support_of(cmd, p)?;
+    let constraints = constraints_of(cmd, p)?.unwrap_or_else(|| {
+        if support == "simply_supported" {
+            vec![StudyConstraint { kind: "pin".into(), target: "min_x".into() }, StudyConstraint { kind: "pin".into(), target: "max_x".into() }]
+        } else {
+            vec![default_clamp()]
+        }
+    });
     let loads = loads_of_params(cmd, p)?.unwrap_or_else(|| vec![default_load(force)]);
     let elements = element_count(cmd, p)?;
     let features = feature_ids(s);
-    let field = run_static(s, cmd, &body, modulus, elements, &constraints, &loads, force)?;
+    let section = section_metrics(s, cmd, &body)?;
+    let field = if support == "simply_supported" {
+        solve_simply_supported(section, modulus, signed_force(&loads, force), elements)?
+    } else {
+        run_static(s, cmd, &body, modulus, elements, &constraints, &loads, force)?
+    };
     if feature_ids(s) != features {
         return Err(bad(cmd, "the study changed the solid"));
     }
-    put_static(s, &name, body, material, modulus, force, constraints, loads, &field)?;
+    put_static(s, &name, body, material.clone(), modulus, force, constraints, loads, &field)?;
     if feature_ids(s) != features {
         return Err(bad(cmd, "the study changed the solid"));
     }
-    Ok(static_json(&name, &field))
+    Ok(static_json_ext(&name, &field, Some(section), &material, modulus, yield_override, axial_force, torque, support))
 }
 
 fn sim_solve(s: &mut Session, p: &Value) -> Result<Value> {
     let cmd = "sim.solve";
     let wanted = str_(p, "name");
-    let (label, kind, body, force, modulus, constraints, loads) = {
+    let (label, kind, body, force, modulus, material, constraints, loads) = {
         let study = s.doc.studies.iter().rev().find(|study| wanted.is_none_or(|n| study.name == n)).ok_or_else(|| bad(cmd, "no study"))?;
-        (study.name.clone(), study.kind.clone(), study.body.clone(), study.force, study.modulus, study.constraints.clone(), study.loads.clone())
+        (
+            study.name.clone(),
+            study.kind.clone(),
+            study.body.clone(),
+            study.force,
+            study.modulus,
+            study.material.clone(),
+            study.constraints.clone(),
+            study.loads.clone(),
+        )
     };
     if kind != "static" {
         return Err(bad(cmd, format!("not supported yet: solving a {kind} study")));
@@ -1445,6 +1633,7 @@ fn sim_solve(s: &mut Session, p: &Value) -> Result<Value> {
     }
     let elements = element_count(cmd, p)?;
     let features = feature_ids(s);
+    let section = section_metrics(s, cmd, &body).ok();
     let field = run_static(s, cmd, &body, modulus, elements, &constraints, &loads, force)?;
     if feature_ids(s) != features {
         return Err(bad(cmd, "the study changed the solid"));
@@ -1455,7 +1644,7 @@ fn sim_solve(s: &mut Session, p: &Value) -> Result<Value> {
     if feature_ids(s) != features {
         return Err(bad(cmd, "the study changed the solid"));
     }
-    Ok(static_json(&label, &field))
+    Ok(static_json_ext(&label, &field, section, &material, modulus, None, 0.0, 0.0, "cantilever"))
 }
 
 fn sim_modal(s: &mut Session, p: &Value) -> Result<Value> {

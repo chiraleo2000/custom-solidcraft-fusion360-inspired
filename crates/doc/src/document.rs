@@ -3287,3 +3287,53 @@ pub fn material_color(name: &str) -> Option<[u8; 3]> {
 pub fn material_density(name: &str) -> Option<f64> {
     MATERIALS.iter().find(|(n, _)| n.eq_ignore_ascii_case(name.trim())).map(|(_, d)| *d)
 }
+
+/// Mechanical engineering properties for static strength & stress calculations.
+/// Young's modulus values match `solidcraft_geom::fea::youngs_modulus`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct MaterialProps {
+    pub youngs_modulus_mpa: f64,
+    pub yield_mpa: f64,
+    pub uts_mpa: f64,
+    pub poisson: f64,
+}
+
+/// Reference mechanical properties for a named material (case-insensitive; falls back to Default).
+pub fn material_props(name: &str) -> MaterialProps {
+    let key = name.trim().to_ascii_lowercase();
+    match key.as_str() {
+        "steel" => MaterialProps { youngs_modulus_mpa: 200_000.0, yield_mpa: 250.0, uts_mpa: 400.0, poisson: 0.30 },
+        "stainless steel" => MaterialProps { youngs_modulus_mpa: 193_000.0, yield_mpa: 215.0, uts_mpa: 505.0, poisson: 0.29 },
+        "aluminum" | "aluminium" => MaterialProps { youngs_modulus_mpa: 69_000.0, yield_mpa: 276.0, uts_mpa: 310.0, poisson: 0.33 },
+        "brass" => MaterialProps { youngs_modulus_mpa: 100_000.0, yield_mpa: 200.0, uts_mpa: 350.0, poisson: 0.34 },
+        "copper" => MaterialProps { youngs_modulus_mpa: 117_000.0, yield_mpa: 70.0, uts_mpa: 220.0, poisson: 0.34 },
+        "titanium" => MaterialProps { youngs_modulus_mpa: 114_000.0, yield_mpa: 880.0, uts_mpa: 950.0, poisson: 0.34 },
+        "cast iron" => MaterialProps { youngs_modulus_mpa: 100_000.0, yield_mpa: 200.0, uts_mpa: 250.0, poisson: 0.26 },
+        "abs plastic" => MaterialProps { youngs_modulus_mpa: 2_300.0, yield_mpa: 40.0, uts_mpa: 44.0, poisson: 0.35 },
+        "pla" => MaterialProps { youngs_modulus_mpa: 3_500.0, yield_mpa: 50.0, uts_mpa: 60.0, poisson: 0.36 },
+        "nylon" => MaterialProps { youngs_modulus_mpa: 2_500.0, yield_mpa: 55.0, uts_mpa: 75.0, poisson: 0.39 },
+        "polycarbonate" => MaterialProps { youngs_modulus_mpa: 2_300.0, yield_mpa: 60.0, uts_mpa: 65.0, poisson: 0.37 },
+        "oak" => MaterialProps { youngs_modulus_mpa: 12_000.0, yield_mpa: 45.0, uts_mpa: 85.0, poisson: 0.35 },
+        "glass" => MaterialProps { youngs_modulus_mpa: 70_000.0, yield_mpa: 50.0, uts_mpa: 70.0, poisson: 0.22 },
+        _ => MaterialProps { youngs_modulus_mpa: 200_000.0, yield_mpa: 250.0, uts_mpa: 400.0, poisson: 0.30 },
+    }
+}
+
+#[cfg(test)]
+mod material_prop_tests {
+    use super::*;
+
+    #[test]
+    fn every_listed_material_has_sane_mechanical_properties() {
+        for (name, density) in MATERIALS {
+            assert!(density > 0.0);
+            let p = material_props(name);
+            assert!(p.youngs_modulus_mpa.is_finite() && p.youngs_modulus_mpa > 0.0, "{name}");
+            assert!(p.yield_mpa.is_finite() && p.yield_mpa > 0.0, "{name}");
+            assert!(p.uts_mpa.is_finite() && p.uts_mpa >= p.yield_mpa, "{name}");
+            assert!(p.poisson > 0.0 && p.poisson < 0.5, "{name}");
+        }
+        assert_eq!(material_props("aluminium"), material_props("Aluminum"));
+        assert_eq!(material_props("  STEEL "), material_props("Steel"));
+    }
+}
